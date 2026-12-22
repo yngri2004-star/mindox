@@ -20,61 +20,47 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.05, 0.1, 1)
+color = Color(0.75, 0.89, 0.98, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(560, 0)
-layout_mode = 2
-
-[node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
+[node name="VBox" type="VBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="CenterContainer/Panel/Layout"]
+[node name="HeaderRow" type="HBoxContainer" parent="MarginContainer/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
+
+[node name="Title" type="Label" parent="MarginContainer/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
 theme_override_font_sizes/font_size = 30
-text = "SELECCIÓN DE MODO"
-horizontal_alignment = 1
+text = "ELIGE TU AVENTURA"
 
-[node name="DescriptionLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+[node name="BackButton" type="Button" parent="MarginContainer/VBox/HeaderRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 1.0, 1)
-theme_override_font_sizes/font_size = 16
-text = "Elige un modo de juego"
-autowrap_mode = 2
-horizontal_alignment = 1
+text = "VOLVER"
 
-[node name="RushButton" type="Button" parent="CenterContainer/Panel/Layout"]
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/VBox"]
 layout_mode = 2
-text = "MODO 1: RUSH (Competencia rápida)"
+size_flags_vertical = 3
 
-[node name="InfiltradoButton" type="Button" parent="CenterContainer/Panel/Layout"]
+[node name="CardsGrid" type="GridContainer" parent="MarginContainer/VBox/ScrollContainer"]
 layout_mode = 2
-text = "MODO 2: INFILTRADO (Misiones secretas y pistas)"
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
 
-[node name="MentalButton" type="Button" parent="CenterContainer/Panel/Layout"]
-layout_mode = 2
-text = "MODO 3: MENTAL (Memoria y lógica)"
-
-[node name="SupervivenciaButton" type="Button" parent="CenterContainer/Panel/Layout"]
-layout_mode = 2
-text = "MODO 4: SUPERVIVENCIA (Obstáculos y trampas)"
-
-[node name="BackButton" type="Button" parent="CenterContainer/Panel/Layout"]
-layout_mode = 2
-text = "VOLVER AL MENÚ"
-
-[connection signal="pressed" from="CenterContainer/Panel/Layout/RushButton" to="." method="_on_rush_button_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/Layout/InfiltradoButton" to="." method="_on_infiltrado_button_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/Layout/MentalButton" to="." method="_on_mental_button_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/Layout/SupervivenciaButton" to="." method="_on_supervivencia_button_pressed"]
-[connection signal="pressed" from="CenterContainer/Panel/Layout/BackButton" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="MarginContainer/VBox/HeaderRow/BackButton" to="." method="_on_back_button_pressed"]

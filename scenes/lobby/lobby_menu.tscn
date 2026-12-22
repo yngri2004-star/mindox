@@ -20,7 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.05, 0.1, 1)
+color = Color(0.75, 0.89, 0.98, 1)
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -31,19 +31,39 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(620, 0)
+custom_minimum_size = Vector2(680, 0)
 layout_mode = 2
 
 [node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
-theme_override_font_sizes/font_size = 28
-text = "SALA MULTIJUGADOR"
+theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
+theme_override_font_sizes/font_size = 26
+text = "SALA DE ESPERA"
 horizontal_alignment = 1
+
+[node name="SummaryLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.54, 0.34, 1)
+theme_override_font_sizes/font_size = 15
+text = "Aventura · Equipo de 2"
+horizontal_alignment = 1
+
+[node name="MatchmakingRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SearchButton" type="Button" parent="CenterContainer/Panel/Layout/MatchmakingRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BUSCAR COMPAÑEROS"
+
+[node name="CancelSearchButton" type="Button" parent="CenterContainer/Panel/Layout/MatchmakingRow"]
+layout_mode = 2
+text = "CANCELAR"
 
 [node name="RoomInfoRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
@@ -52,12 +72,12 @@ theme_override_constants/separation = 10
 [node name="RoomCodeLabel" type="Label" parent="CenterContainer/Panel/Layout/RoomInfoRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Código de sala: Ninguna"
 
 [node name="CopyButton" type="Button" parent="CenterContainer/Panel/Layout/RoomInfoRow"]
 layout_mode = 2
-text = "COPIAR CÓDIGO"
+text = "INVITAR (COPIAR)"
 
 [node name="CreateJoinRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
@@ -66,7 +86,7 @@ theme_override_constants/separation = 10
 [node name="CreateRoomButton" type="Button" parent="CenterContainer/Panel/Layout/CreateJoinRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "CREAR SALA"
+text = "CREAR SALA PRIVADA"
 
 [node name="TeamButton" type="Button" parent="CenterContainer/Panel/Layout/CreateJoinRow"]
 layout_mode = 2
@@ -80,19 +100,19 @@ theme_override_constants/separation = 10
 [node name="JoinCodeInput" type="LineEdit" parent="CenterContainer/Panel/Layout/JoinRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "Pega aquí el código de la sala"
+placeholder_text = "Pega aquí el código de invitación"
 
 [node name="JoinRoomButton" type="Button" parent="CenterContainer/Panel/Layout/JoinRow"]
 layout_mode = 2
 text = "UNIRSE"
 
 [node name="PlayersList" type="ItemList" parent="CenterContainer/Panel/Layout"]
-custom_minimum_size = Vector2(0, 140)
+custom_minimum_size = Vector2(0, 145)
 layout_mode = 2
 
 [node name="StatusLabel" type="Label" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.95, 1.0, 1)
+theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 
@@ -100,23 +120,30 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="ReadyButton" type="Button" parent="CenterContainer/Panel/Layout/MatchActions"]
+layout_mode = 2
+text = "LISTO"
+
 [node name="StartButton" type="Button" parent="CenterContainer/Panel/Layout/MatchActions"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "INICIAR NEON RACE"
+text = "COMENZAR AVENTURA"
 
 [node name="LeaveButton" type="Button" parent="CenterContainer/Panel/Layout/MatchActions"]
 layout_mode = 2
-text = "SALIR DE SALA"
+text = "SALIR"
 
 [node name="BackButton" type="Button" parent="CenterContainer/Panel/Layout/MatchActions"]
 layout_mode = 2
 text = "MENÚ"
 
+[connection signal="pressed" from="CenterContainer/Panel/Layout/MatchmakingRow/SearchButton" to="." method="_on_search_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/MatchmakingRow/CancelSearchButton" to="." method="_on_cancel_search_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Panel/Layout/RoomInfoRow/CopyButton" to="." method="_on_copy_code_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Panel/Layout/CreateJoinRow/CreateRoomButton" to="." method="_on_create_room_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Panel/Layout/CreateJoinRow/TeamButton" to="." method="_on_team_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Panel/Layout/JoinRow/JoinRoomButton" to="." method="_on_join_room_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/MatchActions/ReadyButton" to="." method="_on_ready_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Panel/Layout/MatchActions/StartButton" to="." method="_on_start_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Panel/Layout/MatchActions/LeaveButton" to="." method="_on_leave_button_pressed"]
 [connection signal="pressed" from="CenterContainer/Panel/Layout/MatchActions/BackButton" to="." method="_on_back_button_pressed"]

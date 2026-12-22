@@ -2,10 +2,10 @@ extends Control
 ## Gestor del minijuego MIND TEST (memoria, colores, símbolos y patrones con tiempo límite).
 
 const PAD_DATA := [
-	{"name": "CIAN", "symbol": "△", "base": Color(0.0, 0.45, 0.6), "lit": Color(0.1, 0.95, 1.0)},
-	{"name": "MORADO", "symbol": "◇", "base": Color(0.35, 0.15, 0.55), "lit": Color(0.8, 0.35, 1.0)},
-	{"name": "VERDE", "symbol": "○", "base": Color(0.08, 0.45, 0.3), "lit": Color(0.2, 1.0, 0.6)},
-	{"name": "ÁMBAR", "symbol": "□", "base": Color(0.55, 0.35, 0.08), "lit": Color(1.0, 0.8, 0.2)},
+	{"name": "SOL", "symbol": "☀", "base": Color(0.85, 0.65, 0.2), "lit": Color(1.0, 0.9, 0.35)},
+	{"name": "HOJA", "symbol": "✿", "base": Color(0.22, 0.6, 0.32), "lit": Color(0.45, 0.95, 0.55)},
+	{"name": "AGUA", "symbol": "≈", "base": Color(0.2, 0.55, 0.85), "lit": Color(0.45, 0.85, 1.0)},
+	{"name": "CRISTAL", "symbol": "◆", "base": Color(0.55, 0.35, 0.78), "lit": Color(0.85, 0.65, 1.0)},
 ]
 
 const ROUND_LENGTHS := [3, 4, 5]
@@ -135,7 +135,8 @@ func _finish_game(won: bool, reason: String) -> void:
 		GameState.total_score += reward
 		GameState.wins += 1
 		GameState.matches_played += 1
-		GameState.record_match("MIND TEST", true, reward)
+		GameState.add_rewards(70, 35)
+		GameState.record_match("PRUEBA DE RUNAS", true, reward)
 		result_title.text = "¡MIND TEST SUPERADO!"
 		result_details.text = "%s\nRecompensa: +%d puntos\nTotal acumulado: %d pts" % [
 			reason,

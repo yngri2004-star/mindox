@@ -62,6 +62,10 @@ func _apply_customization() -> void:
 		halo.visible = GameState.accessory_id == 2
 		halo.material_override = visor_mat
 
+	var backpack := visuals.get_node_or_null("BackpackMesh") as MeshInstance3D
+	if backpack:
+		backpack.visible = GameState.backpack_enabled
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	# En Windows: clic izquierdo captura el ratón; Escape lo libera.

@@ -97,7 +97,7 @@ func _refresh_grid_visuals() -> void:
 		var rot_deg: int = _rotations[i] * 90
 		var prefix: String = "[IN] " if i == 0 else ("[OUT] " if i == 8 else "")
 		btn.text = "%s%s\n(%d°)" % [prefix, NODE_GLYPHS[i], rot_deg]
-		btn.modulate = Color(0.1, 0.95, 1.0) if connected[i] else Color(0.45, 0.5, 0.7)
+		btn.modulate = Color(0.95, 0.78, 0.25) if connected[i] else Color(0.65, 0.72, 0.8)
 
 
 func _get_rotated_ports(idx: int) -> Array[bool]:
@@ -171,7 +171,8 @@ func _finish_game(won: bool, reason: String) -> void:
 		GameState.total_score += reward
 		GameState.wins += 1
 		GameState.matches_played += 1
-		GameState.record_match("CORE HACK", true, reward)
+		GameState.add_rewards(75, 35)
+		GameState.record_match("MECANISMO ANTIGUO", true, reward)
 		result_title.text = "¡CORE HACK COMPLETADO!"
 		result_details.text = "%s\nRecompensa: +%d puntos\nTotal acumulado: %d pts" % [
 			reason,

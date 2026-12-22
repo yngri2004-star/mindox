@@ -1,0 +1,19 @@
+[gd_resource type="Environment" format=3]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fantasy"]
+sky_top_color = Color(0.26, 0.62, 0.96, 1)
+sky_horizon_color = Color(0.75, 0.9, 1.0, 1)
+ground_bottom_color = Color(0.45, 0.65, 0.82, 1)
+ground_horizon_color = Color(0.75, 0.9, 1.0, 1)
+sun_angle_max = 28.0
+
+[sub_resource type="Sky" id="Sky_fantasy"]
+sky_material = SubResource("ProceduralSkyMaterial_fantasy")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_fantasy")
+ambient_light_source = 3
+ambient_light_color = Color(0.88, 0.94, 1.0, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 2

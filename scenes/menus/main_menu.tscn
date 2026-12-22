@@ -2,6 +2,73 @@
 
 [ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="2_script"]
+[ext_resource type="Environment" path="res://assets/environments/fantasy_sky_env.tres" id="3_env"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_grass.tres" id="4_grass"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_earth.tres" id="5_earth"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_wood.tres" id="6_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_foliage.tres" id="7_foliage"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_stone.tres" id="8_stone"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_btn"]
+bg_color = Color(0.22, 0.72, 0.42, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.96, 0.82, 0.38, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.12, 0.25, 0.18, 0.25)
+shadow_size = 8
+content_margin_left = 28.0
+content_margin_top = 14.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island_top"]
+material = ExtResource("4_grass")
+top_radius = 4.2
+bottom_radius = 4.0
+height = 0.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island_base"]
+material = ExtResource("5_earth")
+top_radius = 3.9
+bottom_radius = 1.6
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
+material = ExtResource("8_stone")
+top_radius = 1.1
+bottom_radius = 1.3
+height = 0.3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+material = ExtResource("6_wood")
+top_radius = 0.18
+bottom_radius = 0.26
+height = 1.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves"]
+material = ExtResource("7_foliage")
+radius = 1.1
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_avatar"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+size = Vector3(0.55, 0.18, 0.25)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_antenna"]
+top_radius = 0.03
+bottom_radius = 0.05
+height = 0.45
+
+[sub_resource type="TorusMesh" id="TorusMesh_halo"]
+inner_radius = 0.35
+outer_radius = 0.45
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -13,103 +80,194 @@ grow_vertical = 2
 theme = ExtResource("1_theme")
 script = ExtResource("2_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="WorldBackground" type="SubViewportContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.05, 0.1, 1)
+stretch = true
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="SubViewport" type="SubViewport" parent="WorldBackground"]
+handle_input_locally = false
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="PreviewScene" type="Node3D" parent="WorldBackground/SubViewport"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="WorldBackground/SubViewport/PreviewScene"]
+environment = ExtResource("3_env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 4)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(0.965926, -0.0669873, 0.25, 0, 0.965926, 0.258819, -0.258819, -0.25, 0.933013, 1.5, 2.5, 5.4)
+fov = 50.0
+
+[node name="IslandTop" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("CylinderMesh_island_top")
+
+[node name="IslandBase" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
+mesh = SubResource("CylinderMesh_island_base")
+
+[node name="Pedestal" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.15, 0.3)
+mesh = SubResource("CylinderMesh_pedestal")
+
+[node name="TreeTrunk" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.9, -1.2)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="TreeLeaves" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 2.2, -1.2)
+mesh = SubResource("SphereMesh_leaves")
+
+[node name="AvatarPivot" type="Node3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.3, 0.3)
+
+[node name="BodyMesh" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot"]
+mesh = SubResource("CapsuleMesh_avatar")
+
+[node name="VisorMesh" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.42)
+mesh = SubResource("BoxMesh_visor")
+
+[node name="AntennaAccessory" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.15, 0)
+mesh = SubResource("CylinderMesh_antenna")
+
+[node name="HaloAccessory" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+mesh = SubResource("TorusMesh_halo")
+
+[node name="UIRoot" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
 
-[node name="MainPanel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(420, 0)
+[node name="MainVBox" type="VBoxContainer" parent="UIRoot"]
 layout_mode = 2
 
-[node name="Layout" type="VBoxContainer" parent="CenterContainer/MainPanel"]
+[node name="TopBar" type="HBoxContainer" parent="UIRoot/MainVBox"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/MainPanel/Layout"]
+[node name="PlayerCard" type="PanelContainer" parent="UIRoot/MainVBox/TopBar"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
-theme_override_font_sizes/font_size = 44
-text = "MINDOX"
-horizontal_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/MainPanel/Layout"]
+[node name="PlayerRow" type="HBoxContainer" parent="UIRoot/MainVBox/TopBar/PlayerCard"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.45, 1.0, 1)
-theme_override_font_sizes/font_size = 15
-text = "THINK  ·  PLAY  ·  BETRAY"
-horizontal_alignment = 1
+theme_override_constants/separation = 16
 
-[node name="PlayerLabel" type="Label" parent="CenterContainer/MainPanel/Layout"]
+[node name="NameLabel" type="Label" parent="UIRoot/MainVBox/TopBar/PlayerCard/PlayerRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.9, 1.0, 1)
 theme_override_font_sizes/font_size = 18
-text = "Agente: ..."
-horizontal_alignment = 1
+text = "Agente"
 
-[node name="Spacer" type="Control" parent="CenterContainer/MainPanel/Layout"]
-custom_minimum_size = Vector2(0, 6)
+[node name="LevelLabel" type="Label" parent="UIRoot/MainVBox/TopBar/PlayerCard/PlayerRow"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.52, 0.3, 1)
+theme_override_font_sizes/font_size = 17
+text = "Niv. 1"
 
-[node name="PlayButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+[node name="CoinsLabel" type="Label" parent="UIRoot/MainVBox/TopBar/PlayerCard/PlayerRow"]
 layout_mode = 2
-text = "ENTRAR A NEXUS ARENA"
+theme_override_colors/font_color = Color(0.75, 0.52, 0.08, 1)
+theme_override_font_sizes/font_size = 17
+text = "150 Monedas"
 
-[node name="ModesButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+[node name="Spacer" type="Control" parent="UIRoot/MainVBox/TopBar"]
 layout_mode = 2
-text = "MODOS DE JUEGO"
+size_flags_horizontal = 3
 
-[node name="MultiplayerButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
-layout_mode = 2
-text = "MULTIJUGADOR ONLINE"
-
-[node name="NeonRaceButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
-layout_mode = 2
-text = "MINIJUEGO: NEON RACE"
-
-[node name="MindTestButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
-layout_mode = 2
-text = "MINIJUEGO: MIND TEST"
-
-[node name="CoreHackButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
-layout_mode = 2
-text = "MINIJUEGO: CORE HACK"
-
-[node name="ProfileButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+[node name="ProfileButton" type="Button" parent="UIRoot/MainVBox/TopBar"]
 layout_mode = 2
 text = "PERFIL"
 
-[node name="CustomizeButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+[node name="SettingsButton" type="Button" parent="UIRoot/MainVBox/TopBar"]
 layout_mode = 2
-text = "PERSONALIZAR AGENTE"
+text = "AJUSTES"
 
-[node name="SettingsButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
-layout_mode = 2
-text = "CONFIGURACIÓN"
-
-[node name="QuitButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+[node name="QuitButton" type="Button" parent="UIRoot/MainVBox/TopBar"]
 layout_mode = 2
 text = "SALIR"
 
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/PlayButton" to="." method="_on_play_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/ModesButton" to="." method="_on_modes_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/MultiplayerButton" to="." method="_on_multiplayer_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/NeonRaceButton" to="." method="_on_neon_race_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/MindTestButton" to="." method="_on_mind_test_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/CoreHackButton" to="." method="_on_core_hack_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/ProfileButton" to="." method="_on_profile_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/CustomizeButton" to="." method="_on_customize_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/SettingsButton" to="." method="_on_settings_button_pressed"]
-[connection signal="pressed" from="CenterContainer/MainPanel/Layout/QuitButton" to="." method="_on_quit_button_pressed"]
+[node name="CenterLeftArea" type="VBoxContainer" parent="UIRoot/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="TitleCard" type="PanelContainer" parent="UIRoot/MainVBox/CenterLeftArea"]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="TitleLayout" type="VBoxContainer" parent="UIRoot/MainVBox/CenterLeftArea/TitleCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="UIRoot/MainVBox/CenterLeftArea/TitleCard/TitleLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
+theme_override_font_sizes/font_size = 46
+text = "MINDOX"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="UIRoot/MainVBox/CenterLeftArea/TitleCard/TitleLayout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.54, 0.34, 1)
+theme_override_font_sizes/font_size = 15
+text = "EXPLORA · COOPERA · DESCUBRE"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="UIRoot/MainVBox/CenterLeftArea/TitleCard/TitleLayout"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_play_btn")
+text = "JUGAR"
+
+[node name="BottomBar" type="HBoxContainer" parent="UIRoot/MainVBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="HubButton" type="Button" parent="UIRoot/MainVBox/BottomBar"]
+custom_minimum_size = Vector2(180, 50)
+layout_mode = 2
+text = "MINDOX HUB"
+
+[node name="MultiplayerButton" type="Button" parent="UIRoot/MainVBox/BottomBar"]
+custom_minimum_size = Vector2(180, 50)
+layout_mode = 2
+text = "MULTIJUGADOR"
+
+[node name="CustomizeButton" type="Button" parent="UIRoot/MainVBox/BottomBar"]
+custom_minimum_size = Vector2(180, 50)
+layout_mode = 2
+text = "PERSONALIZAR"
+
+[connection signal="pressed" from="UIRoot/MainVBox/TopBar/ProfileButton" to="." method="_on_profile_button_pressed"]
+[connection signal="pressed" from="UIRoot/MainVBox/TopBar/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="UIRoot/MainVBox/TopBar/QuitButton" to="." method="_on_quit_button_pressed"]
+[connection signal="pressed" from="UIRoot/MainVBox/CenterLeftArea/TitleCard/TitleLayout/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="UIRoot/MainVBox/BottomBar/HubButton" to="." method="_on_hub_button_pressed"]
+[connection signal="pressed" from="UIRoot/MainVBox/BottomBar/MultiplayerButton" to="." method="_on_multiplayer_button_pressed"]
+[connection signal="pressed" from="UIRoot/MainVBox/BottomBar/CustomizeButton" to="." method="_on_customize_button_pressed"]

@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/team_select_menu.gd" id="2_script"]
+
+[node name="TeamSelectMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.75, 0.89, 0.98, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(680, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
+theme_override_font_sizes/font_size = 28
+text = "ELIGE EL TAMAÑO DE EQUIPO"
+horizontal_alignment = 1
+
+[node name="AdventureLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.54, 0.34, 1)
+theme_override_font_sizes/font_size = 18
+text = "Aventura: ..."
+horizontal_alignment = 1
+
+[node name="TeamCardsRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Size2Button" type="Button" parent="CenterContainer/Panel/Layout/TeamCardsRow"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PAREJAS\n2 Jugadores"
+
+[node name="Size3Button" type="Button" parent="CenterContainer/Panel/Layout/TeamCardsRow"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TRÍOS\n3 Jugadores"
+
+[node name="Size4Button" type="Button" parent="CenterContainer/Panel/Layout/TeamCardsRow"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EQUIPO\n4 Jugadores"
+
+[node name="Size5Button" type="Button" parent="CenterContainer/Panel/Layout/TeamCardsRow"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "EQUIPO\n5 Jugadores"
+
+[node name="SizeStatusLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.48, 0.1, 1)
+theme_override_font_sizes/font_size = 17
+text = "Tamaño elegido: Equipo de 2 jugadores"
+horizontal_alignment = 1
+
+[node name="OptionsRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FormatOption" type="OptionButton" parent="CenterContainer/Panel/Layout/OptionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RoleOption" type="OptionButton" parent="CenterContainer/Panel/Layout/OptionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ActionsRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OnlineButton" type="Button" parent="CenterContainer/Panel/Layout/ActionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BUSCAR / SALA ONLINE"
+
+[node name="SoloButton" type="Button" parent="CenterContainer/Panel/Layout/ActionsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ENTRAR DIRECTO (PRÁCTICA)"
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/Layout/ActionsRow"]
+layout_mode = 2
+text = "VOLVER"
+
+[connection signal="pressed" from="CenterContainer/Panel/Layout/TeamCardsRow/Size2Button" to="." method="_on_size_2_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/TeamCardsRow/Size3Button" to="." method="_on_size_3_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/TeamCardsRow/Size4Button" to="." method="_on_size_4_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/TeamCardsRow/Size5Button" to="." method="_on_size_5_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ActionsRow/OnlineButton" to="." method="_on_online_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ActionsRow/SoloButton" to="." method="_on_solo_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ActionsRow/BackButton" to="." method="_on_back_button_pressed"]

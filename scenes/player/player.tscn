@@ -33,6 +33,14 @@ material = SubResource("StandardMaterial3D_visor")
 inner_radius = 0.35
 outer_radius = 0.45
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_backpack"]
+albedo_color = Color(0.56, 0.36, 0.2, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_backpack"]
+material = SubResource("StandardMaterial3D_backpack")
+size = Vector3(0.52, 0.62, 0.28)
+
 [node name="Player" type="CharacterBody3D" unique_id=678133102]
 script = ExtResource("1_player_script")
 
@@ -59,6 +67,10 @@ mesh = SubResource("CylinderMesh_antenna")
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
 mesh = SubResource("TorusMesh_halo")
+
+[node name="BackpackMesh" type="MeshInstance3D" parent="Visuals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.48)
+mesh = SubResource("BoxMesh_backpack")
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=1100223346]
 transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 1.65, 0)

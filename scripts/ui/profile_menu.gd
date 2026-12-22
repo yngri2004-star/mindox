@@ -10,12 +10,19 @@ extends Control
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	name_input.text = GameState.player_name
-	stats_label.text = "Puntos totales: %d   |   Victorias: %d   |   Partidas: %d" % [
+	stats_label.text = "Nivel %d (%d XP)   |   %d Monedas   |   %d Puntos   |   %d Victorias / %d Partidas" % [
+		GameState.level,
+		GameState.xp,
+		GameState.coins,
 		GameState.total_score,
 		GameState.wins,
 		GameState.matches_played,
 	]
 	history_list.clear()
+	var achievements: Array[String] = GameState.get_achievements()
+	if not achievements.is_empty():
+		history_list.add_item("Logros: " + ", ".join(achievements))
+
 	if GameState.match_history.is_empty():
 		history_list.add_item("Aún no hay partidas registradas.")
 	else:

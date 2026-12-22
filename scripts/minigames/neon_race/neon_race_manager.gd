@@ -73,7 +73,8 @@ func _on_finish_zone_body_entered(body: Node3D) -> void:
 	GameState.total_score += reward
 	GameState.matches_played += 1
 	GameState.wins += 1
-	GameState.record_match("NEON RACE", true, reward)
+	GameState.add_rewards(80, 40)
+	GameState.record_match("CARRERA CELESTIAL", true, reward)
 
 	if _best_time == 0.0 or final_time < _best_time:
 		_best_time = final_time

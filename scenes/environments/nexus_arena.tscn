@@ -1,119 +1,127 @@
-[gd_scene format=3 uid="uid://c8n4x2wam1q0p"]
+[gd_scene format=3 uid="uid://c8n4x2v9m1q0p"]
 
 [ext_resource type="Script" path="res://scripts/game/nexus_arena.gd" id="1_arena_script"]
 [ext_resource type="PackedScene" uid="uid://kgbuh7nn8i8" path="res://scenes/player/player.tscn" id="2_player"]
-[ext_resource type="Material" path="res://assets/materials/mat_floor_dark.tres" id="3_mat_floor"]
-[ext_resource type="Material" path="res://assets/materials/mat_structure_slate.tres" id="4_mat_slate"]
-[ext_resource type="Material" path="res://assets/materials/mat_neon_cyan.tres" id="5_mat_cyan"]
-[ext_resource type="Material" path="res://assets/materials/mat_neon_purple.tres" id="6_mat_purple"]
-[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="7_hud"]
-[ext_resource type="Script" path="res://scripts/multiplayer/remote_players_spawner.gd" id="8_spawner"]
-[ext_resource type="Script" path="res://scripts/game/interactable_terminal.gd" id="9_terminal"]
-
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_nexus"]
-sky_top_color = Color(0.02, 0.04, 0.1, 1)
-sky_horizon_color = Color(0.07, 0.12, 0.25, 1)
-ground_bottom_color = Color(0.01, 0.02, 0.05, 1)
-ground_horizon_color = Color(0.05, 0.09, 0.18, 1)
-
-[sub_resource type="Sky" id="Sky_nexus"]
-sky_material = SubResource("ProceduralSkyMaterial_nexus")
-
-[sub_resource type="Environment" id="Environment_nexus"]
-background_mode = 2
-sky = SubResource("Sky_nexus")
-ambient_light_source = 3
-ambient_light_color = Color(0.22, 0.32, 0.55, 1)
-ambient_light_energy = 0.65
-glow_enabled = true
-glow_intensity = 0.5
-glow_bloom = 0.15
+[ext_resource type="Environment" path="res://assets/environments/fantasy_sky_env.tres" id="3_env"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_grass.tres" id="4_grass"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_stone.tres" id="5_stone"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_wood.tres" id="6_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_water.tres" id="7_water"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_gold.tres" id="8_gold"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_foliage.tres" id="9_foliage"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="10_hud"]
+[ext_resource type="Script" path="res://scripts/multiplayer/remote_players_spawner.gd" id="11_spawner"]
+[ext_resource type="Script" path="res://scripts/game/interactable_terminal.gd" id="12_terminal"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_main_floor"]
-material = ExtResource("3_mat_floor")
+material = ExtResource("4_grass")
 size = Vector3(44, 1, 44)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_main_floor"]
 size = Vector3(44, 1, 44)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_hub_base"]
-material = ExtResource("4_mat_slate")
-top_radius = 5.5
-bottom_radius = 6.0
-height = 0.6
+material = ExtResource("5_stone")
+top_radius = 5.6
+bottom_radius = 6.1
+height = 0.5
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_hub_base"]
-height = 0.6
+height = 0.5
 radius = 5.8
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_hub_ring"]
-material = ExtResource("5_mat_cyan")
-top_radius = 5.65
-bottom_radius = 5.65
+material = ExtResource("8_gold")
+top_radius = 5.7
+bottom_radius = 5.7
 height = 0.12
 
 [sub_resource type="BoxMesh" id="BoxMesh_hub_core"]
-material = ExtResource("5_mat_cyan")
-size = Vector3(0.9, 0.9, 0.9)
+material = ExtResource("8_gold")
+size = Vector3(0.95, 0.95, 0.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_water_pool"]
+material = ExtResource("7_water")
+size = Vector3(11, 0.12, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge"]
+material = ExtResource("6_wood")
+size = Vector3(3.4, 0.25, 6.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bridge"]
+size = Vector3(3.4, 0.25, 6.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wait_pad"]
-material = ExtResource("4_mat_slate")
-size = Vector3(8, 0.2, 6)
+material = ExtResource("5_stone")
+size = Vector3(8, 0.24, 6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wait_pad"]
-size = Vector3(8, 0.2, 6)
+size = Vector3(8, 0.24, 6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pillar"]
-material = ExtResource("4_mat_slate")
-size = Vector3(0.7, 3.5, 0.7)
+material = ExtResource("5_stone")
+size = Vector3(0.75, 3.4, 0.75)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
-size = Vector3(0.7, 3.5, 0.7)
+size = Vector3(0.75, 3.4, 0.75)
 
-[sub_resource type="BoxMesh" id="BoxMesh_pillar_strip"]
-material = ExtResource("5_mat_cyan")
-size = Vector3(0.74, 0.25, 0.74)
+[sub_resource type="BoxMesh" id="BoxMesh_pillar_cap"]
+material = ExtResource("8_gold")
+size = Vector3(0.9, 0.28, 0.9)
 
-[sub_resource type="BoxMesh" id="BoxMesh_circuit_ns"]
-material = ExtResource("5_mat_cyan")
-size = Vector3(0.35, 0.04, 14)
+[sub_resource type="BoxMesh" id="BoxMesh_path_ns"]
+material = ExtResource("5_stone")
+size = Vector3(2.4, 0.05, 14)
 
-[sub_resource type="BoxMesh" id="BoxMesh_circuit_ew"]
-material = ExtResource("6_mat_purple")
-size = Vector3(14, 0.04, 0.35)
+[sub_resource type="BoxMesh" id="BoxMesh_path_ew"]
+material = ExtResource("5_stone")
+size = Vector3(14, 0.05, 2.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_plat_step"]
-material = ExtResource("4_mat_slate")
+material = ExtResource("6_wood")
 size = Vector3(3.5, 0.6, 3.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_plat_step"]
 size = Vector3(3.5, 0.6, 3.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_plat_trim"]
-material = ExtResource("6_mat_purple")
-size = Vector3(3.6, 0.12, 3.6)
-
 [sub_resource type="BoxMesh" id="BoxMesh_obstacle"]
-material = ExtResource("4_mat_slate")
-size = Vector3(2.2, 1.4, 1.2)
+material = ExtResource("5_stone")
+size = Vector3(2.2, 1.3, 1.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_obstacle"]
-size = Vector3(2.2, 1.4, 1.2)
+size = Vector3(2.2, 1.3, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_portal_col"]
-material = ExtResource("4_mat_slate")
-size = Vector3(0.8, 4.2, 0.8)
+material = ExtResource("5_stone")
+size = Vector3(0.85, 4.2, 0.85)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_portal_col"]
-size = Vector3(0.8, 4.2, 0.8)
+size = Vector3(0.85, 4.2, 0.85)
 
 [sub_resource type="BoxMesh" id="BoxMesh_portal_top"]
-material = ExtResource("5_mat_cyan")
-size = Vector3(5.2, 0.5, 0.9)
+material = ExtResource("8_gold")
+size = Vector3(5.3, 0.55, 0.95)
 
-[sub_resource type="BoxMesh" id="BoxMesh_portal_top_purple"]
-material = ExtResource("6_mat_purple")
-size = Vector3(5.2, 0.5, 0.9)
+[sub_resource type="BoxShape3D" id="BoxShape3D_portal_trigger"]
+size = Vector3(3.6, 3.6, 1.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+material = ExtResource("6_wood")
+top_radius = 0.25
+bottom_radius = 0.35
+height = 2.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves"]
+material = ExtResource("9_foliage")
+radius = 1.6
+height = 2.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_terminal"]
+material = ExtResource("8_gold")
+size = Vector3(0.85, 1.35, 0.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_terminal_trigger"]
+size = Vector3(2.8, 2.2, 2.8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns"]
 size = Vector3(44, 8, 1)
@@ -124,33 +132,17 @@ size = Vector3(1, 8, 44)
 [sub_resource type="BoxShape3D" id="BoxShape3D_safety"]
 size = Vector3(90, 2, 90)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_portal_trigger"]
-size = Vector3(3.6, 3.6, 1.5)
-
-[sub_resource type="BoxMesh" id="BoxMesh_terminal"]
-material = ExtResource("5_mat_cyan")
-size = Vector3(0.9, 1.4, 0.9)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_terminal_trigger"]
-size = Vector3(2.8, 2.2, 2.8)
-
-[node name="NexusArena" type="Node3D"]
+[node name="MindoxHub" type="Node3D"]
 script = ExtResource("1_arena_script")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_nexus")
+environment = ExtResource("3_env")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 18, 0)
-light_color = Color(0.82, 0.92, 1, 1)
-light_energy = 1.1
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
 shadow_enabled = true
-
-[node name="CentralLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
-light_color = Color(0.0, 0.88, 1, 1)
-light_energy = 2.5
-omni_range = 16.0
 
 [node name="MainFloor" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -162,7 +154,7 @@ mesh = SubResource("BoxMesh_main_floor")
 shape = SubResource("BoxShape3D_main_floor")
 
 [node name="CentralHub" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 
 [node name="BaseMesh" type="MeshInstance3D" parent="CentralHub"]
 mesh = SubResource("CylinderMesh_hub_base")
@@ -170,19 +162,34 @@ mesh = SubResource("CylinderMesh_hub_base")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CentralHub"]
 shape = SubResource("CylinderShape3D_hub_base")
 
-[node name="NeonRing" type="MeshInstance3D" parent="CentralHub"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+[node name="GoldRing" type="MeshInstance3D" parent="CentralHub"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
 mesh = SubResource("CylinderMesh_hub_ring")
 
-[node name="HoloCore" type="MeshInstance3D" parent="CentralHub"]
+[node name="SunMonument" type="MeshInstance3D" parent="CentralHub"]
 transform = Transform3D(0.707107, -0.5, 0.5, 0.707107, 0.5, -0.5, 0, 0.707107, 0.707107, 0, 2.2, 0)
 mesh = SubResource("BoxMesh_hub_core")
 
+[node name="WaterFeature" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 8)
+
+[node name="WaterPool" type="MeshInstance3D" parent="WaterFeature"]
+mesh = SubResource("BoxMesh_water_pool")
+
+[node name="WoodBridge" type="StaticBody3D" parent="WaterFeature"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="WaterFeature/WoodBridge"]
+mesh = SubResource("BoxMesh_bridge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WaterFeature/WoodBridge"]
+shape = SubResource("BoxShape3D_bridge")
+
 [node name="WaitingArea" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.5)
 
 [node name="Pad" type="StaticBody3D" parent="WaitingArea"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="WaitingArea/Pad"]
 mesh = SubResource("BoxMesh_wait_pad")
@@ -191,48 +198,79 @@ mesh = SubResource("BoxMesh_wait_pad")
 shape = SubResource("BoxShape3D_wait_pad")
 
 [node name="PillarLeft" type="StaticBody3D" parent="WaitingArea"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.75, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.7, -3)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="WaitingArea/PillarLeft"]
 mesh = SubResource("BoxMesh_pillar")
 
-[node name="Strip" type="MeshInstance3D" parent="WaitingArea/PillarLeft"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-mesh = SubResource("BoxMesh_pillar_strip")
+[node name="Cap" type="MeshInstance3D" parent="WaitingArea/PillarLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("BoxMesh_pillar_cap")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WaitingArea/PillarLeft"]
 shape = SubResource("BoxShape3D_pillar")
 
 [node name="PillarRight" type="StaticBody3D" parent="WaitingArea"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.75, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 1.7, -3)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="WaitingArea/PillarRight"]
 mesh = SubResource("BoxMesh_pillar")
 
-[node name="Strip" type="MeshInstance3D" parent="WaitingArea/PillarRight"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
-mesh = SubResource("BoxMesh_pillar_strip")
+[node name="Cap" type="MeshInstance3D" parent="WaitingArea/PillarRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("BoxMesh_pillar_cap")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="WaitingArea/PillarRight"]
 shape = SubResource("BoxShape3D_pillar")
 
-[node name="Circuits" type="Node3D" parent="."]
+[node name="StonePaths" type="Node3D" parent="."]
 
-[node name="CircuitNorth" type="MeshInstance3D" parent="Circuits"]
+[node name="PathNorth" type="MeshInstance3D" parent="StonePaths"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -12)
-mesh = SubResource("BoxMesh_circuit_ns")
+mesh = SubResource("BoxMesh_path_ns")
 
-[node name="CircuitSouth" type="MeshInstance3D" parent="Circuits"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 7.5)
-mesh = SubResource("BoxMesh_circuit_ns")
-
-[node name="CircuitWest" type="MeshInstance3D" parent="Circuits"]
+[node name="PathWest" type="MeshInstance3D" parent="StonePaths"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.02, 0)
-mesh = SubResource("BoxMesh_circuit_ew")
+mesh = SubResource("BoxMesh_path_ew")
 
-[node name="CircuitEast" type="MeshInstance3D" parent="Circuits"]
+[node name="PathEast" type="MeshInstance3D" parent="StonePaths"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0.02, 0)
-mesh = SubResource("BoxMesh_circuit_ew")
+mesh = SubResource("BoxMesh_path_ew")
+
+[node name="Trees" type="Node3D" parent="."]
+
+[node name="TreeNW" type="Node3D" parent="Trees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -14)
+
+[node name="Trunk" type="MeshInstance3D" parent="Trees/TreeNW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="Leaves" type="MeshInstance3D" parent="Trees/TreeNW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+mesh = SubResource("SphereMesh_leaves")
+
+[node name="TreeNE" type="Node3D" parent="Trees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -14)
+
+[node name="Trunk" type="MeshInstance3D" parent="Trees/TreeNE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="Leaves" type="MeshInstance3D" parent="Trees/TreeNE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+mesh = SubResource("SphereMesh_leaves")
+
+[node name="TreeSW" type="Node3D" parent="Trees"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, 14)
+
+[node name="Trunk" type="MeshInstance3D" parent="Trees/TreeSW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="Leaves" type="MeshInstance3D" parent="Trees/TreeSW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+mesh = SubResource("SphereMesh_leaves")
 
 [node name="Platforms" type="Node3D" parent="."]
 
@@ -241,10 +279,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.7, 7)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Platforms/PlatformStep1"]
 mesh = SubResource("BoxMesh_plat_step")
-
-[node name="Trim" type="MeshInstance3D" parent="Platforms/PlatformStep1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-mesh = SubResource("BoxMesh_plat_trim")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Platforms/PlatformStep1"]
 shape = SubResource("BoxShape3D_plat_step")
@@ -255,10 +289,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.5, 7)
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Platforms/PlatformStep2"]
 mesh = SubResource("BoxMesh_plat_step")
 
-[node name="Trim" type="MeshInstance3D" parent="Platforms/PlatformStep2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-mesh = SubResource("BoxMesh_plat_trim")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Platforms/PlatformStep2"]
 shape = SubResource("BoxShape3D_plat_step")
 
@@ -268,17 +298,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.3, 2.5)
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Platforms/PlatformStep3"]
 mesh = SubResource("BoxMesh_plat_step")
 
-[node name="Trim" type="MeshInstance3D" parent="Platforms/PlatformStep3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
-mesh = SubResource("BoxMesh_plat_trim")
-
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Platforms/PlatformStep3"]
 shape = SubResource("BoxShape3D_plat_step")
 
 [node name="Obstacles" type="Node3D" parent="."]
 
 [node name="Obstacle1" type="StaticBody3D" parent="Obstacles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.7, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.65, 6)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Obstacles/Obstacle1"]
 mesh = SubResource("BoxMesh_obstacle")
@@ -287,7 +313,7 @@ mesh = SubResource("BoxMesh_obstacle")
 shape = SubResource("BoxShape3D_obstacle")
 
 [node name="Obstacle2" type="StaticBody3D" parent="Obstacles"]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -11, 0.7, -7)
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -11, 0.65, -7)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Obstacles/Obstacle2"]
 mesh = SubResource("BoxMesh_obstacle")
@@ -351,7 +377,7 @@ shape = SubResource("BoxShape3D_portal_col")
 
 [node name="TopBeam" type="MeshInstance3D" parent="MinigamePortals/PortalMindTest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
-mesh = SubResource("BoxMesh_portal_top_purple")
+mesh = SubResource("BoxMesh_portal_top")
 
 [node name="MindTestTrigger" type="Area3D" parent="MinigamePortals/PortalMindTest"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
@@ -415,24 +441,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, 0)
 shape = SubResource("BoxShape3D_safety")
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 14.5)
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 14.5)
 
 [node name="RemotePlayersSpawner" type="Node3D" parent="."]
-script = ExtResource("8_spawner")
+script = ExtResource("11_spawner")
 
-[node name="GameHud" parent="." instance=ExtResource("7_hud")]
+[node name="GameHud" parent="." instance=ExtResource("10_hud")]
 
 [node name="InteractiveTerminals" type="Node3D" parent="."]
 
 [node name="ClueTerminal1" type="Area3D" parent="InteractiveTerminals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.7, 10)
-script = ExtResource("9_terminal")
+script = ExtResource("12_terminal")
 terminal_type = "CLUE"
 clue_id = "clue_north_1"
-clue_message = "Pista: Registro de energía alterado cerca del núcleo."
+clue_message = "Pista: Alguien dejó huellas cerca del monumento dorado."
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="InteractiveTerminals/ClueTerminal1"]
 mesh = SubResource("BoxMesh_terminal")
@@ -442,7 +468,7 @@ shape = SubResource("BoxShape3D_terminal_trigger")
 
 [node name="TeamDataTerminal1" type="Area3D" parent="InteractiveTerminals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.7, 10)
-script = ExtResource("9_terminal")
+script = ExtResource("12_terminal")
 terminal_type = "TEAM_DATA"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="InteractiveTerminals/TeamDataTerminal1"]
@@ -453,7 +479,7 @@ shape = SubResource("BoxShape3D_terminal_trigger")
 
 [node name="TeamDataTerminal2" type="Area3D" parent="InteractiveTerminals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.7, -10)
-script = ExtResource("9_terminal")
+script = ExtResource("12_terminal")
 terminal_type = "TEAM_DATA"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="InteractiveTerminals/TeamDataTerminal2"]
@@ -464,7 +490,7 @@ shape = SubResource("BoxShape3D_terminal_trigger")
 
 [node name="SabotageNode" type="Area3D" parent="InteractiveTerminals"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.7, -10)
-script = ExtResource("9_terminal")
+script = ExtResource("12_terminal")
 terminal_type = "INFILTRATOR_NODE"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="InteractiveTerminals/SabotageNode"]

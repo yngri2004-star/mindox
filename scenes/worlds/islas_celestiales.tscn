@@ -1,0 +1,450 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/islas_celestiales.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://kgbuh7nn8i8" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Environment" path="res://assets/environments/fantasy_sky_env.tres" id="3_env"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_grass.tres" id="4_grass"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_earth.tres" id="5_earth"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_stone.tres" id="6_stone"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_wood.tres" id="7_wood"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_water.tres" id="8_water"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_gold.tres" id="9_gold"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_foliage.tres" id="10_foliage"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="11_hud"]
+[ext_resource type="Script" path="res://scripts/multiplayer/remote_players_spawner.gd" id="12_spawner"]
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="13_theme"]
+[ext_resource type="Script" path="res://scripts/game/collectible_crystal.gd" id="14_crystal"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cloud"]
+albedo_color = Color(0.98, 0.99, 1.0, 0.95)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island_start_top"]
+material = ExtResource("4_grass")
+top_radius = 7.0
+bottom_radius = 6.8
+height = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island_start_base"]
+material = ExtResource("5_earth")
+top_radius = 6.7
+bottom_radius = 2.8
+height = 3.6
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_island_start"]
+height = 0.6
+radius = 6.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge1"]
+material = ExtResource("7_wood")
+size = Vector3(3.2, 0.3, 9.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bridge1"]
+size = Vector3(3.2, 0.3, 9.0)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island_mid_top"]
+material = ExtResource("4_grass")
+top_radius = 9.0
+bottom_radius = 8.7
+height = 0.7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island_mid_base"]
+material = ExtResource("5_earth")
+top_radius = 8.6
+bottom_radius = 3.5
+height = 4.5
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_island_mid"]
+height = 0.7
+radius = 8.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_waterfall_pool"]
+material = ExtResource("8_water")
+size = Vector3(5.5, 0.14, 5.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_waterfall_drop"]
+material = ExtResource("8_water")
+size = Vector3(3.2, 11.0, 0.35)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_step_top"]
+material = ExtResource("6_stone")
+top_radius = 2.5
+bottom_radius = 2.3
+height = 0.55
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_step"]
+height = 0.55
+radius = 2.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island_temple_top"]
+material = ExtResource("6_stone")
+top_radius = 8.5
+bottom_radius = 8.2
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_island_temple_base"]
+material = ExtResource("5_earth")
+top_radius = 8.1
+bottom_radius = 3.2
+height = 4.2
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_island_temple"]
+height = 0.8
+radius = 8.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+material = ExtResource("6_stone")
+size = Vector3(0.9, 4.4, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
+size = Vector3(0.9, 4.4, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_temple_roof"]
+material = ExtResource("9_gold")
+size = Vector3(7.6, 0.7, 7.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_relic"]
+material = ExtResource("9_gold")
+size = Vector3(1.1, 1.1, 1.1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+material = ExtResource("7_wood")
+top_radius = 0.25
+bottom_radius = 0.35
+height = 2.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaves"]
+material = ExtResource("10_foliage")
+radius = 1.6
+height = 2.4
+
+[sub_resource type="SphereMesh" id="SphereMesh_cloud"]
+material = SubResource("StandardMaterial3D_cloud")
+radius = 2.6
+height = 1.8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_safety"]
+size = Vector3(140, 2, 160)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crystal"]
+material = ExtResource("9_gold")
+size = Vector3(0.7, 1.1, 0.7)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_crystal"]
+radius = 1.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_sky_bridge"]
+material = ExtResource("9_gold")
+size = Vector3(3.0, 0.25, 11.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sky_bridge"]
+size = Vector3(3.0, 0.25, 11.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pedestal"]
+size = Vector3(2.8, 2.5, 2.8)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_relic"]
+radius = 2.0
+
+[node name="IslasCelestiales" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("3_env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 26, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="IslandStart" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 18)
+
+[node name="TopMesh" type="MeshInstance3D" parent="IslandStart"]
+mesh = SubResource("CylinderMesh_island_start_top")
+
+[node name="BaseMesh" type="MeshInstance3D" parent="IslandStart"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.1, 0)
+mesh = SubResource("CylinderMesh_island_start_base")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandStart"]
+shape = SubResource("CylinderShape3D_island_start")
+
+[node name="BridgeStartToMid" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 7)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BridgeStartToMid"]
+mesh = SubResource("BoxMesh_bridge1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BridgeStartToMid"]
+shape = SubResource("BoxShape3D_bridge1")
+
+[node name="IslandCascade" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="TopMesh" type="MeshInstance3D" parent="IslandCascade"]
+mesh = SubResource("CylinderMesh_island_mid_top")
+
+[node name="BaseMesh" type="MeshInstance3D" parent="IslandCascade"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.6, 0)
+mesh = SubResource("CylinderMesh_island_mid_base")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandCascade"]
+shape = SubResource("CylinderShape3D_island_mid")
+
+[node name="WaterfallPool" type="MeshInstance3D" parent="IslandCascade"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.36, 0)
+mesh = SubResource("BoxMesh_waterfall_pool")
+
+[node name="WaterfallDrop" type="MeshInstance3D" parent="IslandCascade"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, -5.2, 0)
+mesh = SubResource("BoxMesh_waterfall_drop")
+
+[node name="SkyStep1" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -17.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SkyStep1"]
+mesh = SubResource("CylinderMesh_step_top")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SkyStep1"]
+shape = SubResource("CylinderShape3D_step")
+
+[node name="SkyStep2" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 1.8, -22.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SkyStep2"]
+mesh = SubResource("CylinderMesh_step_top")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SkyStep2"]
+shape = SubResource("CylinderShape3D_step")
+
+[node name="SkyStep3" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, -27.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SkyStep3"]
+mesh = SubResource("CylinderMesh_step_top")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SkyStep3"]
+shape = SubResource("CylinderShape3D_step")
+
+[node name="IslandTemple" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -39)
+
+[node name="TopMesh" type="MeshInstance3D" parent="IslandTemple"]
+mesh = SubResource("CylinderMesh_island_temple_top")
+
+[node name="BaseMesh" type="MeshInstance3D" parent="IslandTemple"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.5, 0)
+mesh = SubResource("CylinderMesh_island_temple_base")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandTemple"]
+shape = SubResource("CylinderShape3D_island_temple")
+
+[node name="TempleStructure" type="Node3D" parent="IslandTemple"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -2.0)
+
+[node name="Pillar1" type="StaticBody3D" parent="IslandTemple/TempleStructure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.2, -2.8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="IslandTemple/TempleStructure/Pillar1"]
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandTemple/TempleStructure/Pillar1"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="Pillar2" type="StaticBody3D" parent="IslandTemple/TempleStructure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.2, -2.8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="IslandTemple/TempleStructure/Pillar2"]
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandTemple/TempleStructure/Pillar2"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="Pillar3" type="StaticBody3D" parent="IslandTemple/TempleStructure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 2.2, 2.8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="IslandTemple/TempleStructure/Pillar3"]
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandTemple/TempleStructure/Pillar3"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="Pillar4" type="StaticBody3D" parent="IslandTemple/TempleStructure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 2.2, 2.8)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="IslandTemple/TempleStructure/Pillar4"]
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="IslandTemple/TempleStructure/Pillar4"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="Roof" type="MeshInstance3D" parent="IslandTemple/TempleStructure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, 0)
+mesh = SubResource("BoxMesh_temple_roof")
+
+[node name="GoldenRelic" type="MeshInstance3D" parent="IslandTemple/TempleStructure"]
+transform = Transform3D(0.707107, -0.5, 0.5, 0.707107, 0.5, -0.5, 0, 0.707107, 0.707107, 0, 1.8, 0)
+mesh = SubResource("BoxMesh_relic")
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Tree1Trunk" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.3, 19)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="Tree1Leaves" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.3, 19)
+mesh = SubResource("SphereMesh_leaves")
+
+[node name="Tree2Trunk" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.6, -9)
+mesh = SubResource("CylinderMesh_trunk")
+
+[node name="Tree2Leaves" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 3.6, -9)
+mesh = SubResource("SphereMesh_leaves")
+
+[node name="Cloud1" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4, 4)
+mesh = SubResource("SphereMesh_cloud")
+
+[node name="Cloud2" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 6, -18)
+mesh = SubResource("SphereMesh_cloud")
+
+[node name="Cloud3" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 8, -32)
+mesh = SubResource("SphereMesh_cloud")
+
+[node name="FallSafetyNet" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14, -10)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="FallSafetyNet"]
+shape = SubResource("BoxShape3D_safety")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 18)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 18)
+
+[node name="RemotePlayersSpawner" type="Node3D" parent="."]
+script = ExtResource("12_spawner")
+
+[node name="GameHud" parent="." instance=ExtResource("11_hud")]
+
+[node name="SkyBridge" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -18)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SkyBridge"]
+mesh = SubResource("BoxMesh_sky_bridge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SkyBridge"]
+shape = SubResource("BoxShape3D_sky_bridge")
+
+[node name="BridgePedestal" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.8, -11.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="BridgePedestal"]
+mesh = SubResource("BoxMesh_crystal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BridgePedestal"]
+shape = SubResource("BoxShape3D_pedestal")
+
+[node name="TempleRelicTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -41)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TempleRelicTrigger"]
+shape = SubResource("SphereShape3D_relic")
+
+[node name="Crystals" type="Node3D" parent="."]
+
+[node name="Crystal1" type="Area3D" parent="Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.1, 15.0)
+script = ExtResource("14_crystal")
+crystal_id = "Crystal1"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Crystals/Crystal1"]
+mesh = SubResource("BoxMesh_crystal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Crystals/Crystal1"]
+shape = SubResource("SphereShape3D_crystal")
+
+[node name="Crystal2" type="Area3D" parent="Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 1.3, -6.0)
+script = ExtResource("14_crystal")
+crystal_id = "Crystal2"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Crystals/Crystal2"]
+mesh = SubResource("BoxMesh_crystal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Crystals/Crystal2"]
+shape = SubResource("SphereShape3D_crystal")
+
+[node name="Crystal3" type="Area3D" parent="Crystals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 3.0, -22.5)
+script = ExtResource("14_crystal")
+crystal_id = "Crystal3"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Crystals/Crystal3"]
+mesh = SubResource("BoxMesh_crystal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Crystals/Crystal3"]
+shape = SubResource("SphereShape3D_crystal")
+
+[node name="ExpeditionUI" type="CanvasLayer" parent="."]
+
+[node name="VictoryPanel" type="PanelContainer" parent="ExpeditionUI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -150.0
+offset_right = 230.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("13_theme")
+
+[node name="Layout" type="VBoxContainer" parent="ExpeditionUI/VictoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="ExpeditionUI/VictoryPanel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
+theme_override_font_sizes/font_size = 28
+text = "¡EXPEDICIÓN COMPLETADA!"
+horizontal_alignment = 1
+
+[node name="DetailsLabel" type="Label" parent="ExpeditionUI/VictoryPanel/Layout"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="ExpeditionUI/VictoryPanel/Layout"]
+layout_mode = 2
+text = "VOLVER A EXPLORAR"
+
+[node name="HubButton" type="Button" parent="ExpeditionUI/VictoryPanel/Layout"]
+layout_mode = 2
+text = "IR A MINDOX HUB"
+
+[node name="MenuButton" type="Button" parent="ExpeditionUI/VictoryPanel/Layout"]
+layout_mode = 2
+text = "MENÚ PRINCIPAL"
+
+[connection signal="body_entered" from="FallSafetyNet" to="." method="_on_fall_safety_net_body_entered"]
+[connection signal="body_entered" from="BridgePedestal" to="." method="_on_bridge_pedestal_body_entered"]
+[connection signal="body_exited" from="BridgePedestal" to="." method="_on_bridge_pedestal_body_exited"]
+[connection signal="body_entered" from="TempleRelicTrigger" to="." method="_on_temple_relic_body_entered"]
+[connection signal="collected" from="Crystals/Crystal1" to="." method="_on_crystal_collected"]
+[connection signal="collected" from="Crystals/Crystal2" to="." method="_on_crystal_collected"]
+[connection signal="collected" from="Crystals/Crystal3" to="." method="_on_crystal_collected"]
+[connection signal="pressed" from="ExpeditionUI/VictoryPanel/Layout/RetryButton" to="." method="_on_retry_button_pressed"]
+[connection signal="pressed" from="ExpeditionUI/VictoryPanel/Layout/HubButton" to="." method="_on_hub_button_pressed"]
+[connection signal="pressed" from="ExpeditionUI/VictoryPanel/Layout/MenuButton" to="." method="_on_menu_button_pressed"]

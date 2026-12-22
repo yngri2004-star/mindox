@@ -11,6 +11,8 @@ signal match_error(reason: String)
 signal players_updated(players: Dictionary)
 signal match_started(scene_path: String)
 signal player_state_received(user_id: String, state: Dictionary)
+signal matchmaking_status(searching: bool, message: String)
+signal expedition_event_received(event_data: Dictionary)
 
 const DEFAULT_SERVER_KEY := "defaultkey"
 const DEFAULT_PORT := 7350
@@ -18,6 +20,8 @@ const DEFAULT_PORT := 7350
 const OP_PLAYER_TRANSFORM := 1
 const OP_TEAM_ASSIGN := 2
 const OP_START_MATCH := 3
+const OP_PLAYER_META := 4
+const OP_EXPEDITION_EVENT := 5
 
 var server_host: String = "127.0.0.1"
 var client: NakamaClient = null
@@ -25,8 +29,10 @@ var session: NakamaSession = null
 var socket: NakamaSocket = null
 
 var current_match_id: String = ""
-var players_in_match: Dictionary = {} # user_id -> { "username": String, "team": int }
+var players_in_match: Dictionary = {} # user_id -> { "username": String, "team": int, "ready": bool, "role": String }
 var my_team: int = 0
+var my_ready: bool = false
+var _matchmaker_ticket: String = ""
 
 
 func _ensure_client() -> void:
@@ -79,6 +85,7 @@ func _connect_socket() -> void:
 	socket.received_error.connect(_on_socket_error)
 	socket.received_match_presence.connect(_on_match_presence)
 	socket.received_match_state.connect(_on_match_state)
+	socket.received_matchmaker_matched.connect(_on_matchmaker_matched)
 
 	var conn: NakamaAsyncResult = await socket.connect_async(session)
 	if conn.is_exception():
@@ -149,12 +156,16 @@ func leave_room() -> void:
 
 func _enter_match(match_obj) -> void:
 	current_match_id = match_obj.match_id
+	_matchmaker_ticket = ""
+	my_ready = false
 	players_in_match.clear()
 
 	if session != null:
 		players_in_match[session.user_id] = {
 			"username": session.username if not session.username.is_empty() else GameState.player_name,
 			"team": my_team,
+			"ready": my_ready,
+			"role": MissionManager.selected_role,
 		}
 
 	for presence in match_obj.presences:
@@ -162,11 +173,49 @@ func _enter_match(match_obj) -> void:
 			players_in_match[presence.user_id] = {
 				"username": presence.username,
 				"team": players_in_match.size() % 2,
+				"ready": false,
+				"role": "Libre",
 			}
 
 	match_joined.emit(current_match_id)
 	players_updated.emit(players_in_match)
 	_broadcast_team_state()
+	_broadcast_player_meta()
+
+
+func start_matchmaking() -> void:
+	if not await _ensure_socket_ready():
+		matchmaking_status.emit(false, "Sin conexión activa con Nakama.")
+		return
+
+	var max_players: int = MissionManager.selected_team_size
+	if MissionManager.selected_match_format == "VERSUS":
+		max_players *= 2
+
+	var ticket_res = await socket.add_matchmaker_async("*", 2, max_players)
+	if ticket_res.is_exception():
+		matchmaking_status.emit(false, ticket_res.get_exception().message)
+		return
+
+	_matchmaker_ticket = ticket_res.ticket
+	matchmaking_status.emit(true, "Buscando compañeros (2-%d jugadores)..." % max_players)
+
+
+func cancel_matchmaking() -> void:
+	if socket != null and not _matchmaker_ticket.is_empty():
+		await socket.remove_matchmaker_async(_matchmaker_ticket)
+	_matchmaker_ticket = ""
+	matchmaking_status.emit(false, "Búsqueda cancelada.")
+
+
+func _on_matchmaker_matched(matched) -> void:
+	_matchmaker_ticket = ""
+	matchmaking_status.emit(false, "¡Equipo encontrado! Entrando a sala...")
+	var res = await socket.join_matched_async(matched)
+	if res.is_exception():
+		match_error.emit(res.get_exception().message)
+		return
+	_enter_match(res)
 
 
 func toggle_my_team() -> void:
@@ -177,11 +226,29 @@ func toggle_my_team() -> void:
 		_broadcast_team_state()
 
 
+func toggle_my_ready() -> void:
+	my_ready = not my_ready
+	if session != null and players_in_match.has(session.user_id):
+		players_in_match[session.user_id]["ready"] = my_ready
+		players_updated.emit(players_in_match)
+		_broadcast_player_meta()
+
+
 func _broadcast_team_state() -> void:
 	if socket == null or current_match_id.is_empty():
 		return
 	var payload := JSON.stringify({"team": my_team})
 	await socket.send_match_state_async(current_match_id, OP_TEAM_ASSIGN, payload)
+
+
+func _broadcast_player_meta() -> void:
+	if socket == null or current_match_id.is_empty():
+		return
+	var payload := JSON.stringify({
+		"ready": my_ready,
+		"role": MissionManager.selected_role,
+	})
+	await socket.send_match_state_async(current_match_id, OP_PLAYER_META, payload)
 
 
 func start_online_match(scene_path: String) -> void:
@@ -202,18 +269,28 @@ func send_player_transform(pos: Vector3, rot_y: float) -> void:
 	socket.send_match_state_async(current_match_id, OP_PLAYER_TRANSFORM, payload)
 
 
+func send_expedition_event(event_name: String, item_id: String) -> void:
+	if socket == null or current_match_id.is_empty():
+		return
+	var payload := JSON.stringify({"event": event_name, "id": item_id})
+	socket.send_match_state_async(current_match_id, OP_EXPEDITION_EVENT, payload)
+
+
 func _on_match_presence(presence_event) -> void:
 	for joined in presence_event.joins:
 		if not players_in_match.has(joined.user_id):
 			players_in_match[joined.user_id] = {
 				"username": joined.username,
 				"team": players_in_match.size() % 2,
+				"ready": false,
+				"role": "Libre",
 			}
 	for left in presence_event.leaves:
 		players_in_match.erase(left.user_id)
 
 	players_updated.emit(players_in_match)
 	_broadcast_team_state()
+	_broadcast_player_meta()
 
 
 func _on_match_state(state_event) -> void:
@@ -227,8 +304,17 @@ func _on_match_state(state_event) -> void:
 			if players_in_match.has(sender_id) and data.has("team"):
 				players_in_match[sender_id]["team"] = int(data["team"])
 				players_updated.emit(players_in_match)
+		OP_PLAYER_META:
+			if players_in_match.has(sender_id):
+				if data.has("ready"):
+					players_in_match[sender_id]["ready"] = bool(data["ready"])
+				if data.has("role"):
+					players_in_match[sender_id]["role"] = str(data["role"])
+				players_updated.emit(players_in_match)
 		OP_START_MATCH:
 			if data.has("scene"):
 				match_started.emit(str(data["scene"]))
 		OP_PLAYER_TRANSFORM:
 			player_state_received.emit(sender_id, data)
+		OP_EXPEDITION_EVENT:
+			expedition_event_received.emit(data)
