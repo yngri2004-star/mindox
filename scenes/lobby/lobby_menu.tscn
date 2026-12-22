@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/lobby_menu.gd" id="2_script"]
+
+[node name="LobbyMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.05, 0.1, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
+theme_override_font_sizes/font_size = 28
+text = "SALA MULTIJUGADOR"
+horizontal_alignment = 1
+
+[node name="RoomInfoRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RoomCodeLabel" type="Label" parent="CenterContainer/Panel/Layout/RoomInfoRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+text = "Código de sala: Ninguna"
+
+[node name="CopyButton" type="Button" parent="CenterContainer/Panel/Layout/RoomInfoRow"]
+layout_mode = 2
+text = "COPIAR CÓDIGO"
+
+[node name="CreateJoinRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CreateRoomButton" type="Button" parent="CenterContainer/Panel/Layout/CreateJoinRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CREAR SALA"
+
+[node name="TeamButton" type="Button" parent="CenterContainer/Panel/Layout/CreateJoinRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CAMBIAR EQUIPO"
+
+[node name="JoinRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="JoinCodeInput" type="LineEdit" parent="CenterContainer/Panel/Layout/JoinRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Pega aquí el código de la sala"
+
+[node name="JoinRoomButton" type="Button" parent="CenterContainer/Panel/Layout/JoinRow"]
+layout_mode = 2
+text = "UNIRSE"
+
+[node name="PlayersList" type="ItemList" parent="CenterContainer/Panel/Layout"]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.95, 1.0, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="MatchActions" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StartButton" type="Button" parent="CenterContainer/Panel/Layout/MatchActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "INICIAR NEON RACE"
+
+[node name="LeaveButton" type="Button" parent="CenterContainer/Panel/Layout/MatchActions"]
+layout_mode = 2
+text = "SALIR DE SALA"
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/Layout/MatchActions"]
+layout_mode = 2
+text = "MENÚ"
+
+[connection signal="pressed" from="CenterContainer/Panel/Layout/RoomInfoRow/CopyButton" to="." method="_on_copy_code_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/CreateJoinRow/CreateRoomButton" to="." method="_on_create_room_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/CreateJoinRow/TeamButton" to="." method="_on_team_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/JoinRow/JoinRoomButton" to="." method="_on_join_room_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/MatchActions/StartButton" to="." method="_on_start_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/MatchActions/LeaveButton" to="." method="_on_leave_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/MatchActions/BackButton" to="." method="_on_back_button_pressed"]

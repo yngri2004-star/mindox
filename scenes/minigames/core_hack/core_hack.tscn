@@ -1,0 +1,173 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/minigames/core_hack/core_hack_manager.gd" id="2_script"]
+
+[node name="CoreHack" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.09, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(580, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/Layout/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
+theme_override_font_sizes/font_size = 28
+text = "CORE HACK"
+
+[node name="TimerLabel" type="Label" parent="CenterContainer/Panel/Layout/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.45, 1.0, 1)
+text = "Tiempo: 45.0 s"
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+text = "Toca los nodos para conectar [IN] con [OUT]"
+horizontal_alignment = 1
+
+[node name="CircuitGrid" type="GridContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="Node0" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="Node1" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="Node2" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="Node3" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="Node4" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="Node5" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="Node6" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="Node7" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="Node8" type="Button" parent="CenterContainer/Panel/Layout/CircuitGrid"]
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+
+[node name="ClueLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.9, 1.0, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="CodeRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CodeInput" type="LineEdit" parent="CenterContainer/Panel/Layout/CodeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_length = 3
+placeholder_text = "Clave de 3 dígitos (al conectar el circuito)"
+
+[node name="HackButton" type="Button" parent="CenterContainer/Panel/Layout/CodeRow"]
+layout_mode = 2
+text = "DESBLOQUEAR"
+
+[node name="BackMenuButton" type="Button" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+text = "SALIR AL MENÚ"
+
+[node name="ResultOverlay" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ResultPanel" type="PanelContainer" parent="ResultOverlay"]
+visible = false
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="ResultOverlay/ResultPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="ResultOverlay/ResultPanel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 28
+text = "RESULTADO"
+horizontal_alignment = 1
+
+[node name="DetailsLabel" type="Label" parent="ResultOverlay/ResultPanel/Layout"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="RetryButton" type="Button" parent="ResultOverlay/ResultPanel/Layout"]
+layout_mode = 2
+text = "VOLVER A JUGAR"
+
+[node name="ArenaButton" type="Button" parent="ResultOverlay/ResultPanel/Layout"]
+layout_mode = 2
+text = "VOLVER A NEXUS ARENA"
+
+[node name="MenuButton" type="Button" parent="ResultOverlay/ResultPanel/Layout"]
+layout_mode = 2
+text = "MENÚ PRINCIPAL"
+
+[connection signal="pressed" from="CenterContainer/Panel/Layout/CodeRow/HackButton" to="." method="_on_hack_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/BackMenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="pressed" from="ResultOverlay/ResultPanel/Layout/RetryButton" to="." method="_on_retry_button_pressed"]
+[connection signal="pressed" from="ResultOverlay/ResultPanel/Layout/ArenaButton" to="." method="_on_arena_button_pressed"]
+[connection signal="pressed" from="ResultOverlay/ResultPanel/Layout/MenuButton" to="." method="_on_menu_button_pressed"]

@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/auth_menu.gd" id="2_script"]
+
+[node name="AuthMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.05, 0.1, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
+theme_override_font_sizes/font_size = 28
+text = "CONEXIÓN ONLINE (NAKAMA)"
+horizontal_alignment = 1
+
+[node name="HostRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/Layout/HostRow"]
+layout_mode = 2
+text = "Servidor:"
+
+[node name="HostInput" type="LineEdit" parent="CenterContainer/Panel/Layout/HostRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "127.0.0.1"
+placeholder_text = "127.0.0.1 o https://tu-tunel.trycloudflare.com"
+
+[node name="EmailInput" type="LineEdit" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+placeholder_text = "Correo electrónico"
+
+[node name="PasswordInput" type="LineEdit" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+placeholder_text = "Contraseña (mínimo 8 caracteres)"
+secret = true
+
+[node name="UsernameInput" type="LineEdit" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+placeholder_text = "Nombre de agente (solo para registro)"
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.65, 0.35, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LoginButton" type="Button" parent="CenterContainer/Panel/Layout/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "INICIAR SESIÓN"
+
+[node name="RegisterButton" type="Button" parent="CenterContainer/Panel/Layout/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CREAR CUENTA"
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+text = "VOLVER"
+
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ButtonsRow/LoginButton" to="." method="_on_login_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ButtonsRow/RegisterButton" to="." method="_on_register_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/BackButton" to="." method="_on_back_button_pressed"]

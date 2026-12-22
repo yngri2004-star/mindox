@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+*.apk
+*.aab
+*.keystore
+*.jks
+networking/nakama_server/
+networking/reset_pg_password.ps1

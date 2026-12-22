@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="2_script"]
+[ext_resource type="Script" path="res://scripts/ui/virtual_joystick.gd" id="3_joy"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_joy_base"]
+bg_color = Color(0.05, 0.09, 0.18, 0.55)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.0, 0.85, 1.0, 0.65)
+corner_radius_top_left = 80
+corner_radius_top_right = 80
+corner_radius_bottom_right = 80
+corner_radius_bottom_left = 80
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_joy_knob"]
+bg_color = Color(0.0, 0.9, 1.0, 0.8)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[node name="TouchControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="VirtualJoystick" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -192.0
+offset_right = 192.0
+offset_bottom = -32.0
+grow_vertical = 0
+script = ExtResource("3_joy")
+
+[node name="BaseRing" type="Panel" parent="VirtualJoystick"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_joy_base")
+
+[node name="Knob" type="Panel" parent="VirtualJoystick/BaseRing"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 0
+offset_left = 52.0
+offset_top = 52.0
+offset_right = 108.0
+offset_bottom = 108.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_joy_knob")
+
+[node name="ActionButtons" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -126.0
+offset_right = -28.0
+offset_bottom = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_constants/separation = 14
+
+[node name="InteractButton" type="Button" parent="ActionButtons"]
+custom_minimum_size = Vector2(105, 86)
+layout_mode = 2
+text = "USAR"
+
+[node name="JumpButton" type="Button" parent="ActionButtons"]
+custom_minimum_size = Vector2(105, 86)
+layout_mode = 2
+text = "SALTAR"
+
+[connection signal="pressed" from="ActionButtons/InteractButton" to="." method="_on_interact_button_pressed"]
+[connection signal="pressed" from="ActionButtons/JumpButton" to="." method="_on_jump_button_pressed"]

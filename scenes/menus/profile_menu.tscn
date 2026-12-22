@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/profile_menu.gd" id="2_script"]
+
+[node name="ProfileMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.05, 0.1, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
+theme_override_font_sizes/font_size = 30
+text = "PERFIL DEL AGENTE"
+horizontal_alignment = 1
+
+[node name="NameRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/Layout/NameRow"]
+layout_mode = 2
+text = "Nombre:"
+
+[node name="NameInput" type="LineEdit" parent="CenterContainer/Panel/Layout/NameRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+max_length = 18
+placeholder_text = "Tu nombre de agente"
+
+[node name="StatsLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.85, 1.0, 1)
+theme_override_font_sizes/font_size = 17
+text = "Puntos totales: 0 | Victorias: 0 | Partidas: 0"
+horizontal_alignment = 1
+
+[node name="HistoryList" type="ItemList" parent="CenterContainer/Panel/Layout"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 1.0, 0.7, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SaveButton" type="Button" parent="CenterContainer/Panel/Layout/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "GUARDAR"
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/Layout/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "VOLVER"
+
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ButtonsRow/SaveButton" to="." method="_on_save_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ButtonsRow/BackButton" to="." method="_on_back_button_pressed"]

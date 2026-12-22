@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/customize_menu.gd" id="2_script"]
+
+[node name="CustomizeMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.05, 0.1, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
+theme_override_font_sizes/font_size = 28
+text = "PERSONALIZAR AGENTE"
+horizontal_alignment = 1
+
+[node name="PreviewRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="SuitPreview" type="ColorRect" parent="CenterContainer/Panel/Layout/PreviewRow"]
+custom_minimum_size = Vector2(90, 40)
+layout_mode = 2
+
+[node name="VisorPreview" type="ColorRect" parent="CenterContainer/Panel/Layout/PreviewRow"]
+custom_minimum_size = Vector2(90, 40)
+layout_mode = 2
+
+[node name="SuitRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/Layout/SuitRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Color del traje:"
+
+[node name="SuitOption" type="OptionButton" parent="CenterContainer/Panel/Layout/SuitRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VisorRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/Layout/VisorRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Visor neón:"
+
+[node name="VisorOption" type="OptionButton" parent="CenterContainer/Panel/Layout/VisorRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AccessoryRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="CenterContainer/Panel/Layout/AccessoryRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Accesorio:"
+
+[node name="AccessoryOption" type="OptionButton" parent="CenterContainer/Panel/Layout/AccessoryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SaveButton" type="Button" parent="CenterContainer/Panel/Layout/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "GUARDAR Y VOLVER"
+
+[node name="BackButton" type="Button" parent="CenterContainer/Panel/Layout/ButtonsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CANCELAR"
+
+[connection signal="item_selected" from="CenterContainer/Panel/Layout/SuitRow/SuitOption" to="." method="_on_suit_option_item_selected"]
+[connection signal="item_selected" from="CenterContainer/Panel/Layout/VisorRow/VisorOption" to="." method="_on_visor_option_item_selected"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ButtonsRow/SaveButton" to="." method="_on_save_button_pressed"]
+[connection signal="pressed" from="CenterContainer/Panel/Layout/ButtonsRow/BackButton" to="." method="_on_back_button_pressed"]

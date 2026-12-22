@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="2_script"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.05, 0.1, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainPanel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="CenterContainer/MainPanel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
+theme_override_font_sizes/font_size = 44
+text = "MINDOX"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.45, 1.0, 1)
+theme_override_font_sizes/font_size = 15
+text = "THINK  ·  PLAY  ·  BETRAY"
+horizontal_alignment = 1
+
+[node name="PlayerLabel" type="Label" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.9, 1.0, 1)
+theme_override_font_sizes/font_size = 18
+text = "Agente: ..."
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="CenterContainer/MainPanel/Layout"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "ENTRAR A NEXUS ARENA"
+
+[node name="ModesButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "MODOS DE JUEGO"
+
+[node name="MultiplayerButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "MULTIJUGADOR ONLINE"
+
+[node name="NeonRaceButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "MINIJUEGO: NEON RACE"
+
+[node name="MindTestButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "MINIJUEGO: MIND TEST"
+
+[node name="CoreHackButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "MINIJUEGO: CORE HACK"
+
+[node name="ProfileButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "PERFIL"
+
+[node name="CustomizeButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "PERSONALIZAR AGENTE"
+
+[node name="SettingsButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "CONFIGURACIÓN"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/MainPanel/Layout"]
+layout_mode = 2
+text = "SALIR"
+
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/ModesButton" to="." method="_on_modes_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/MultiplayerButton" to="." method="_on_multiplayer_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/NeonRaceButton" to="." method="_on_neon_race_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/MindTestButton" to="." method="_on_mind_test_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/CoreHackButton" to="." method="_on_core_hack_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/ProfileButton" to="." method="_on_profile_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/CustomizeButton" to="." method="_on_customize_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/SettingsButton" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="CenterContainer/MainPanel/Layout/QuitButton" to="." method="_on_quit_button_pressed"]
