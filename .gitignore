@@ -1,9 +1,48 @@
 # Godot 4+ specific ignores
 .godot/
+*.translation
+override.cfg
+.mono/
+data_*/
+mono_crash.*.json
+
+# Exports & builds
 /android/
+/builds/
+/export/
 *.apk
 *.aab
+*.ipa
+*.exe
+*.pck
+*.zip
 *.keystore
 *.jks
+export_credentials.cfg
+
+# Networking & local secrets (existing project rules)
 networking/nakama_server/
 networking/reset_pg_password.ps1
+*.env
+.env.*
+
+# Blender backups
+*.blend1
+*.blend2
+*.blend@
+
+# Project backups, logs & temp files
+backups/
+*.bak
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
