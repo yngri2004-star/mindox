@@ -132,8 +132,7 @@ func _on_expedition_event_received(data: Dictionary) -> void:
 	var item_id: String = str(data.get("id", ""))
 	if ev_name == "crystal":
 		var node := get_node_or_null("Crystals/" + item_id)
-		if node and node.has_method("mark_collected"):
-			node.mark_collected()
+		if node and node.has_method("mark_collected") and node.mark_collected():
 			_on_crystal_collected(item_id)
 	elif ev_name == "bridge" and not _bridge_active:
 		_activate_sky_bridge()

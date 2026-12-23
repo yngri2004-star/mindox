@@ -166,6 +166,7 @@ func _enter_match(match_obj) -> void:
 			"team": my_team,
 			"ready": my_ready,
 			"role": MissionManager.selected_role,
+			"appearance": get_local_appearance_payload(),
 		}
 
 	for presence in match_obj.presences:
@@ -241,12 +242,43 @@ func _broadcast_team_state() -> void:
 	await socket.send_match_state_async(current_match_id, OP_TEAM_ASSIGN, payload)
 
 
+func get_local_appearance_payload() -> Dictionary:
+	return {
+		"species_id": GameState.species_id,
+		"body_type": GameState.body_type,
+		"body_build": GameState.body_build,
+		"top_style": GameState.top_style,
+		"suit_color": GameState.suit_color.to_html(false),
+		"pants_style": GameState.pants_style,
+		"pants_color": GameState.pants_color.to_html(false),
+		"boots_style": GameState.boots_style,
+		"boots_color": GameState.boots_color.to_html(false),
+		"skin_color": GameState.skin_color.to_html(false),
+		"hair_style": GameState.hair_style,
+		"hair_color": GameState.hair_color.to_html(false),
+		"face_expression": GameState.face_expression,
+		"accessory_id": GameState.accessory_id,
+		"face_acc_id": GameState.face_acc_id,
+		"neck_id": GameState.neck_id,
+		"hands_id": GameState.hands_id,
+		"waist_id": GameState.waist_id,
+		"back_extra_id": GameState.back_extra_id,
+		"pet_id": GameState.pet_id,
+		"backpack_enabled": GameState.backpack_enabled,
+		"backpack_style": GameState.backpack_style,
+		"backpack_color": GameState.backpack_color.to_html(false),
+		"visor_color": GameState.visor_color.to_html(false),
+		"profession_id": GameState.profession_id,
+	}
+
+
 func _broadcast_player_meta() -> void:
 	if socket == null or current_match_id.is_empty():
 		return
 	var payload := JSON.stringify({
 		"ready": my_ready,
 		"role": MissionManager.selected_role,
+		"appearance": get_local_appearance_payload(),
 	})
 	await socket.send_match_state_async(current_match_id, OP_PLAYER_META, payload)
 
@@ -310,6 +342,8 @@ func _on_match_state(state_event) -> void:
 					players_in_match[sender_id]["ready"] = bool(data["ready"])
 				if data.has("role"):
 					players_in_match[sender_id]["role"] = str(data["role"])
+				if data.has("appearance") and typeof(data["appearance"]) == TYPE_DICTIONARY:
+					players_in_match[sender_id]["appearance"] = data["appearance"]
 				players_updated.emit(players_in_match)
 		OP_START_MATCH:
 			if data.has("scene"):

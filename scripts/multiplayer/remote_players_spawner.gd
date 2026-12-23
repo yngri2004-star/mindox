@@ -10,6 +10,7 @@ var _local_player: CharacterBody3D = null
 var _remote_nodes: Dictionary = {} # user_id -> Node3D
 var _target_positions: Dictionary = {} # user_id -> Vector3
 var _target_rotations: Dictionary = {} # user_id -> float
+var _applied_appearance_hash: Dictionary = {} # user_id -> int
 var _send_timer: float = 0.0
 
 
@@ -54,16 +55,39 @@ func _sync_player_list(players: Dictionary) -> void:
 			_remote_nodes.erase(existing_id)
 			_target_positions.erase(existing_id)
 			_target_rotations.erase(existing_id)
+			_applied_appearance_hash.erase(existing_id)
 
 	for user_id in players:
-		if user_id == my_id or _remote_nodes.has(user_id):
+		if user_id == my_id:
 			continue
-		var remote: Node3D = REMOTE_PLAYER_SCENE.instantiate()
-		add_child(remote)
+		var remote: Node3D = _remote_nodes.get(user_id)
+		if remote == null:
+			remote = REMOTE_PLAYER_SCENE.instantiate()
+			add_child(remote)
+			_remote_nodes[user_id] = remote
 		var label := remote.get_node_or_null("NameLabel") as Label3D
 		if label:
 			label.text = str(players[user_id].get("username", "Agente"))
-		_remote_nodes[user_id] = remote
+		var raw_app = players[user_id].get("appearance", null)
+		if typeof(raw_app) == TYPE_DICTIONARY and not raw_app.is_empty():
+			var app_hash: int = str(raw_app).hash()
+			if _applied_appearance_hash.get(user_id, 0) != app_hash:
+				_applied_appearance_hash[user_id] = app_hash
+				_apply_remote_appearance(remote, raw_app)
+
+
+func _apply_remote_appearance(remote: Node3D, raw_app: Dictionary) -> void:
+	var model := remote.get_node_or_null("Visuals/AdventurerModel")
+	if model == null:
+		return
+	var cfg: Dictionary = {}
+	for key in raw_app:
+		var val = raw_app[key]
+		if str(key).ends_with("_color") and typeof(val) == TYPE_STRING:
+			cfg[key] = Color.html(val)
+		else:
+			cfg[key] = val
+	CharacterAppearance.apply_to_model(model, cfg)
 
 
 func _on_player_state_received(user_id: String, state: Dictionary) -> void:

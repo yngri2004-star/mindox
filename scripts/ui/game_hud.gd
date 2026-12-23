@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var objective_label: Label = $MarginContainer/VBox/TopPanel/TopBar/ObjectiveLabel
 @onready var mission_label: Label = $MarginContainer/VBox/MissionPill/MissionLabel
 @onready var pause_overlay: Control = $PauseOverlay
+@onready var touch_controls: Control = $TouchControls
 @onready var hub_button: Button = $PauseOverlay/CenterContainer/PauseCard/VBox/HubButton
 @onready var mute_button: Button = $PauseOverlay/CenterContainer/PauseCard/VBox/MuteButton
 @onready var music_slider: HSlider = $PauseOverlay/CenterContainer/PauseCard/VBox/MusicRow/MusicSlider
@@ -16,6 +17,7 @@ var elapsed_seconds: float = 0.0
 var current_score: int = 0
 var timer_running: bool = true
 var _saved_master_vol: float = 0.8
+var _touch_was_visible: bool = false
 
 
 func _ready() -> void:
@@ -89,6 +91,9 @@ func _on_menu_button_pressed() -> void:
 
 func _open_pause() -> void:
 	_sync_pause_audio_ui()
+	if is_instance_valid(touch_controls):
+		_touch_was_visible = touch_controls.visible
+		touch_controls.visible = false
 	pause_overlay.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
@@ -96,7 +101,14 @@ func _open_pause() -> void:
 
 func _close_pause() -> void:
 	pause_overlay.visible = false
+	if is_instance_valid(touch_controls):
+		touch_controls.visible = _touch_was_visible
 	get_tree().paused = false
+
+
+func _exit_tree() -> void:
+	if get_tree() and get_tree().paused:
+		get_tree().paused = false
 
 
 func _on_resume_pressed() -> void:
@@ -131,14 +143,10 @@ func _sync_pause_audio_ui() -> void:
 
 
 func _apply_audio_volumes() -> void:
+	GameState.apply_audio_settings()
 	var am := get_node_or_null("/root/AudioManager")
 	if am and am.has_method("apply_volumes"):
 		am.apply_volumes()
-	else:
-		var bus_idx := AudioServer.get_bus_index("Master")
-		if bus_idx >= 0:
-			AudioServer.set_bus_volume_db(bus_idx, linear_to_db(clampf(GameState.master_volume, 0.001, 1.0)))
-			AudioServer.set_bus_mute(bus_idx, GameState.master_volume <= 0.01)
 
 
 func _on_mute_pressed() -> void:

@@ -12,11 +12,13 @@ const RETURN_SCENE := "res://scenes/environments/nexus_arena.tscn"
 
 var _round_num: int = 1
 var _round_timer: float = 12.0
+var _rounds_cleared: int = 0
 var _alive: bool = true
+var _last_shown_sec: int = -1
 
 
 func _ready() -> void:
-	hud.set_objective("Baldosas Celestiales · Ronda 1")
+	hud.set_objective("Baldosas Celestiales · Ronda 1 (12s)")
 	_build_grid()
 
 
@@ -73,22 +75,45 @@ func _process(delta: float) -> void:
 	if not _alive:
 		return
 	_round_timer -= delta
+	var shown_sec: int = maxi(int(ceil(_round_timer)), 0)
+	if shown_sec != _last_shown_sec:
+		_last_shown_sec = shown_sec
+		hud.set_objective("Ronda %d · Siguiente en %ds" % [_round_num, shown_sec])
 	if _round_timer <= 0.0:
+		_rounds_cleared += 1
 		_round_num += 1
 		_round_timer = 12.0
+		_last_shown_sec = -1
 		MissionManager.session_score += 50
+		GameState.total_score += 50
 		GameState.add_rewards(15, 15)
+		AudioManager.play_sfx("collect")
 		hud.set_score(MissionManager.session_score)
 		hud.set_objective("¡Ronda %d! (+15 monedas)" % _round_num)
 		_build_grid()
 
 
 func _on_fall_net_body_entered(body: Node3D) -> void:
-	if body is CharacterBody3D:
+	if body is CharacterBody3D and _alive:
 		_alive = false
-		hud.set_objective("¡Fin del desafío! Volviendo al Hub...")
-		await get_tree().create_timer(1.5).timeout
-		get_tree().change_scene_to_file(RETURN_SCENE)
+		hud.timer_running = false
+		var won: bool = _rounds_cleared >= 3
+		AudioManager.play_sfx("victory" if won else "alert")
+		GameState.matches_played += 1
+		if won:
+			GameState.wins += 1
+		var bonus_pts: int = _rounds_cleared * 50
+		GameState.record_match("BALDOSAS CELESTIALES", won, bonus_pts)
+		var label_prefix: String = "¡Buen récord!" if won else "Fin del desafío"
+		hud.set_objective("%s · Rondas superadas: %d (+%d pts) · Volviendo al Hub..." % [
+			label_prefix,
+			_rounds_cleared,
+			bonus_pts,
+		])
+		await get_tree().create_timer(2.0).timeout
+		if is_inside_tree():
+			get_tree().paused = false
+			get_tree().change_scene_to_file(RETURN_SCENE)
 
 
 func _on_return_portal_body_entered(body: Node3D) -> void:

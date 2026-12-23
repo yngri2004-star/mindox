@@ -11,6 +11,8 @@ var _next_idx: int = 0
 var _orbs: Array[Area3D] = []
 var _time_accum: float = 0.0
 var _time_left: float = 60.0
+var _combo: int = 0
+var _last_shown_sec: int = -1
 
 
 func _ready() -> void:
@@ -54,14 +56,27 @@ func _spawn_orbs() -> void:
 		var idx := i
 		area.body_entered.connect(func(body: Node3D) -> void:
 			if body is CharacterBody3D and idx == _next_idx:
-				MissionManager.session_score += 35
-				GameState.add_rewards(10, 10)
+				_combo += 1
+				var cycle_bonus: bool = _next_idx == _orbs.size() - 1
+				var pts: int = 60 if cycle_bonus else 35
+				var coins: int = 20 if cycle_bonus else 10
+				MissionManager.session_score += pts
+				GameState.total_score += pts
+				GameState.add_rewards(10, coins)
+				AudioManager.play_sfx("victory" if cycle_bonus else "collect")
 				hud.set_score(MissionManager.session_score)
+				_pulse_orb(area)
 				_next_idx = (_next_idx + 1) % _orbs.size()
 				_highlight_next()
 		)
 		orbs_root.add_child(area)
 		_orbs.append(area)
+
+
+func _pulse_orb(orb: Area3D) -> void:
+	var tw := create_tween()
+	tw.tween_property(orb, "scale", Vector3.ONE * 1.4, 0.12)
+	tw.tween_property(orb, "scale", Vector3.ONE, 0.16)
 
 
 func _highlight_next() -> void:
@@ -76,7 +91,11 @@ func _highlight_next() -> void:
 		else:
 			mat.albedo_color = Color(0.32, 0.42, 0.58, 1.0)
 			mat.emission_enabled = false
-	hud.set_objective("Orbes Mágicos · Toca el Orbe #%d (Tiempo: %ds)" % [_next_idx + 1, int(_time_left)])
+	hud.set_objective("Orbes Mágicos · Toca #%d · Combo: %d (%ds)" % [
+		_next_idx + 1,
+		_combo,
+		maxi(int(ceil(_time_left)), 0),
+	])
 
 
 func _process(delta: float) -> void:
@@ -85,11 +104,24 @@ func _process(delta: float) -> void:
 		var base: Vector3 = _orbs[i].get_meta("base_pos")
 		_orbs[i].position.y = base.y + sin(_time_accum * 2.2 + float(i)) * 0.45
 	_time_left -= delta
+	var shown_sec: int = maxi(int(ceil(_time_left)), 0)
+	if shown_sec != _last_shown_sec:
+		_last_shown_sec = shown_sec
+		hud.set_objective("Orbes Mágicos · Toca #%d · Combo: %d (%ds)" % [_next_idx + 1, _combo, shown_sec])
 	if _time_left <= 0.0:
 		set_process(false)
-		hud.set_objective("¡Tiempo! Volviendo al Hub...")
+		hud.timer_running = false
+		var won: bool = _combo >= 5
+		GameState.matches_played += 1
+		if won:
+			GameState.wins += 1
+		GameState.record_match("ORBES MÁGICOS", won, MissionManager.session_score)
+		AudioManager.play_sfx("victory" if won else "alert")
+		hud.set_objective("¡Tiempo! Combo final: %d · Volviendo al Hub..." % _combo)
 		await get_tree().create_timer(1.5).timeout
-		get_tree().change_scene_to_file(RETURN_SCENE)
+		if is_inside_tree():
+			get_tree().paused = false
+			get_tree().change_scene_to_file(RETURN_SCENE)
 
 
 func _on_fall_net_body_entered(body: Node3D) -> void:

@@ -12,6 +12,9 @@ extends CharacterBody3D
 @export var touch_sensitivity: float = 0.005
 @export var min_pitch_deg: float = -45.0
 @export var max_pitch_deg: float = 35.0
+@export var auto_follow_camera: bool = true
+@export var camera_follow_speed: float = 2.6
+@export var camera_manual_delay: float = 1.4
 
 @onready var visuals: Node3D = $Visuals
 @onready var camera_pivot: Node3D = $CameraPivot
@@ -26,6 +29,8 @@ var _boost_time_left: float = 0.0
 var _nearby_interactable: Node = null
 var _anim_player: AnimationPlayer = null
 var _celebrating: bool = false
+var _time_since_manual_cam: float = 0.0
+var _jumped: bool = false
 
 
 func _ready() -> void:
@@ -42,9 +47,11 @@ func _ready() -> void:
 func _configure_looping_animations() -> void:
 	if _anim_player == null:
 		return
-	for anim_name in ["idle", "walk", "run", "celebrate"]:
+	for anim_name in ["idle", "walk", "run", "fall", "celebrate"]:
 		if _anim_player.has_animation(anim_name):
 			_anim_player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+	if _anim_player.has_animation("jump"):
+		_anim_player.get_animation("jump").loop_mode = Animation.LOOP_NONE
 
 
 func _apply_customization() -> void:
@@ -90,6 +97,7 @@ func _physics_process(delta: float) -> void:
 	# 2. Salto con teclado (o botón táctil mediante request_jump()).
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
+		_jumped = true
 		AudioManager.play_sfx("jump")
 
 	# 3. Leer dirección de entrada (teclado o joystick virtual).
@@ -120,11 +128,17 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, effective_speed)
 		velocity.z = move_toward(velocity.z, 0.0, effective_speed)
 
+	# Seguir suavemente la espalda del personaje si no se está girando manualmente la cámara.
+	_time_since_manual_cam += delta
+	if auto_follow_camera and move_direction != Vector3.ZERO and _time_since_manual_cam >= camera_manual_delay:
+		camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, visuals.rotation.y, camera_follow_speed * delta)
+
 	move_and_slide()
 	_update_movement_state()
 
 
 func _rotate_camera(delta_angles: Vector2) -> void:
+	_time_since_manual_cam = 0.0
 	camera_pivot.rotate_y(-delta_angles.x)
 	var next_pitch: float = camera_pivot.rotation.x - delta_angles.y
 	camera_pivot.rotation.x = clamp(next_pitch, deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
@@ -133,10 +147,15 @@ func _rotate_camera(delta_angles: Vector2) -> void:
 func _update_movement_state() -> void:
 	if _celebrating:
 		return
+	if is_on_floor():
+		_jumped = false
 	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
 	var next_state: StringName = &"idle"
 	if not is_on_floor():
-		next_state = &"jump" if velocity.y > 0.0 else &"fall"
+		# Si saltaste desde el suelo, mantén la pose de salto casi todo el salto normal.
+		# Si te caes del borde (caminando o bajando más allá del suelo), cambia a caída.
+		var fall_threshold: float = -5.2 if _jumped else -1.5
+		next_state = &"fall" if velocity.y < fall_threshold else &"jump"
 	elif horiz_speed > 6.6:
 		next_state = &"run"
 	elif horiz_speed > 0.15:
@@ -169,6 +188,7 @@ func set_move_input(direction: Vector2) -> void:
 func request_jump() -> void:
 	if is_on_floor():
 		velocity.y = jump_velocity
+		_jumped = true
 		AudioManager.play_sfx("jump")
 
 

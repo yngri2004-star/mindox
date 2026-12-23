@@ -27,7 +27,10 @@ func _on_body_entered(body: Node3D) -> void:
 		NakamaManager.send_expedition_event("crystal", crystal_id)
 
 
-func mark_collected() -> void:
+func mark_collected() -> bool:
+	if _is_collected:
+		return false
 	_is_collected = true
 	visible = false
-	monitoring = false
+	set_deferred("monitoring", false)
+	return true

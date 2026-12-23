@@ -75,8 +75,7 @@ func _on_expedition_event_received(data: Dictionary) -> void:
 	if str(data.get("event", "")) == "crystal":
 		var item_id: String = str(data.get("id", ""))
 		var node := get_node_or_null("Relics/" + item_id)
-		if node and node.has_method("mark_collected"):
-			node.mark_collected()
+		if node and node.has_method("mark_collected") and node.mark_collected():
 			_on_relic_collected(item_id)
 
 

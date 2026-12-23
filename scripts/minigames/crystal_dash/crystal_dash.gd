@@ -12,6 +12,7 @@ const RETURN_SCENE := "res://scenes/environments/nexus_arena.tscn"
 var _time_left: float = 60.0
 var _collected: int = 0
 var _time_accum: float = 0.0
+var _last_shown_sec: int = -1
 
 
 func _ready() -> void:
@@ -53,14 +54,19 @@ func _create_crystal(pos: Vector3) -> void:
 	area.body_entered.connect(func(body: Node3D) -> void:
 		if body is CharacterBody3D and area.visible:
 			area.visible = false
+			area.set_deferred("monitoring", false)
 			_collected += 1
-			MissionManager.session_score += 25
-			GameState.add_rewards(8, 8)
+			var bonus: int = 10 if GameState.profession_id == "RECOLECTOR" else 0
+			MissionManager.session_score += 25 + bonus
+			GameState.total_score += 25 + bonus
+			GameState.add_rewards(8, 8 + (bonus / 2))
+			AudioManager.play_sfx("collect")
 			hud.set_score(MissionManager.session_score)
-			hud.set_objective("Cristales: %d · Tiempo: %ds" % [_collected, int(_time_left)])
+			hud.set_objective("Cristales: %d · Tiempo: %ds" % [_collected, maxi(int(ceil(_time_left)), 0)])
 			await get_tree().create_timer(5.0).timeout
-			if is_instance_valid(area):
+			if is_instance_valid(area) and is_inside_tree():
 				area.visible = true
+				area.set_deferred("monitoring", true)
 	)
 	crystals_root.add_child(area)
 
@@ -74,11 +80,26 @@ func _process(delta: float) -> void:
 			c.rotate_y(delta * 2.2)
 
 	_time_left -= delta
+	var shown_sec: int = maxi(int(ceil(_time_left)), 0)
+	if shown_sec != _last_shown_sec:
+		_last_shown_sec = shown_sec
+		hud.set_objective("Cristales: %d · Tiempo: %ds" % [_collected, shown_sec])
 	if _time_left <= 0.0:
 		set_process(false)
-		hud.set_objective("¡Tiempo! Cristales: %d · Volviendo al Hub..." % _collected)
-		await get_tree().create_timer(1.6).timeout
-		get_tree().change_scene_to_file(RETURN_SCENE)
+		hud.timer_running = false
+		var won: bool = _collected >= 5
+		var end_coins: int = 30 if won else 10
+		GameState.add_rewards(25 if won else 10, end_coins)
+		GameState.matches_played += 1
+		if won:
+			GameState.wins += 1
+		GameState.record_match("CAZA DE CRISTALES", won, _collected * 25)
+		AudioManager.play_sfx("victory" if won else "alert")
+		hud.set_objective("¡Tiempo! Cristales: %d (+%d monedas) · Volviendo al Hub..." % [_collected, end_coins])
+		await get_tree().create_timer(1.8).timeout
+		if is_inside_tree():
+			get_tree().paused = false
+			get_tree().change_scene_to_file(RETURN_SCENE)
 
 
 func _on_fall_net_body_entered(body: Node3D) -> void:

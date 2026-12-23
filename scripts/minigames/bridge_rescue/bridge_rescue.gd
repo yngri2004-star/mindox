@@ -14,12 +14,22 @@ var _materials_collected: int = 0
 var _needed: int = 4
 var _bridge_built: bool = false
 var _rescued: bool = false
+var _is_constructor: bool = false
+var _is_collector: bool = false
 
 
 func _ready() -> void:
+	_is_constructor = GameState.profession_id == "CONSTRUCTOR"
+	_is_collector = GameState.profession_id == "RECOLECTOR"
+	_needed = 3 if _is_constructor else 4
 	bridge_body.visible = false
 	bridge_body.process_mode = Node.PROCESS_MODE_DISABLED
-	hud.set_objective("Recoge materiales (%d/%d) para el puente" % [_materials_collected, _needed])
+	var bonus_hint: String = ""
+	if _is_constructor:
+		bonus_hint = " [Constructor: -1 material]"
+	elif _is_collector:
+		bonus_hint = " [Recolector: +puntos extra]"
+	hud.set_objective("Recoge materiales (%d/%d)%s" % [_materials_collected, _needed, bonus_hint])
 	_spawn_materials()
 
 
@@ -47,9 +57,14 @@ func _spawn_materials() -> void:
 		area.body_entered.connect(func(body: Node3D) -> void:
 			if body is CharacterBody3D and area.visible:
 				area.visible = false
+				area.set_deferred("monitoring", false)
 				_materials_collected += 1
-				MissionManager.session_score += 25
-				GameState.add_rewards(6, 6)
+				var pts_gain: int = 35 if _is_collector else 25
+				var coin_gain: int = 10 if _is_collector else 6
+				MissionManager.session_score += pts_gain
+				GameState.total_score += pts_gain
+				GameState.add_rewards(6, coin_gain)
+				AudioManager.play_sfx("collect")
 				hud.set_score(MissionManager.session_score)
 				if _materials_collected >= _needed:
 					_build_bridge()
@@ -79,12 +94,20 @@ func _process(delta: float) -> void:
 func _on_rescue_area_body_entered(body: Node3D) -> void:
 	if body is CharacterBody3D and _bridge_built and not _rescued:
 		_rescued = true
+		hud.timer_running = false
+		AudioManager.play_sfx("victory")
 		MissionManager.session_score += 120
+		GameState.total_score += 120
+		GameState.wins += 1
+		GameState.matches_played += 1
 		GameState.add_rewards(30, 35)
+		GameState.record_match("CONSTRUCTOR DE PUENTES", true, MissionManager.session_score)
 		hud.set_score(MissionManager.session_score)
 		hud.set_objective("¡Rescate completado! (+35 monedas) Volviendo al Hub...")
 		await get_tree().create_timer(2.0).timeout
-		get_tree().change_scene_to_file(RETURN_SCENE)
+		if is_inside_tree():
+			get_tree().paused = false
+			get_tree().change_scene_to_file(RETURN_SCENE)
 
 
 func _on_fall_net_body_entered(body: Node3D) -> void:

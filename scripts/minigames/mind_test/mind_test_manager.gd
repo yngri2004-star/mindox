@@ -85,9 +85,11 @@ func _start_round(round_idx: int) -> void:
 func _play_sequence() -> void:
 	await get_tree().create_timer(0.6).timeout
 	for pad_idx in _sequence:
-		if _game_over:
+		if _game_over or not is_inside_tree():
 			return
 		await _flash_pad(pad_idx, 0.42)
+		if not is_inside_tree():
+			return
 		await get_tree().create_timer(0.18).timeout
 
 
@@ -95,7 +97,8 @@ func _flash_pad(pad_idx: int, duration: float) -> void:
 	var btn: Button = pad_buttons[pad_idx]
 	btn.modulate = PAD_DATA[pad_idx]["lit"]
 	await get_tree().create_timer(duration).timeout
-	btn.modulate = PAD_DATA[pad_idx]["base"]
+	if is_instance_valid(btn):
+		btn.modulate = PAD_DATA[pad_idx]["base"]
 
 
 func _set_pads_disabled(disabled: bool) -> void:
@@ -118,9 +121,11 @@ func _on_pad_pressed(pad_idx: int) -> void:
 		_accepting_input = false
 		_set_pads_disabled(true)
 		if _current_round + 1 < ROUND_LENGTHS.size():
+			AudioManager.play_sfx("collect")
 			status_label.text = "¡Correcto! Siguiente ronda..."
 			await get_tree().create_timer(0.8).timeout
-			_start_round(_current_round + 1)
+			if is_inside_tree() and not _game_over:
+				_start_round(_current_round + 1)
 		else:
 			_finish_game(true, "¡Todas las secuencias completadas!")
 
@@ -133,6 +138,7 @@ func _finish_game(won: bool, reason: String) -> void:
 	if won:
 		AudioManager.play_sfx("victory")
 		var reward: int = GameState.SCORE_REWARDS["minigame_win"]
+		MissionManager.session_score += reward
 		GameState.total_score += reward
 		GameState.wins += 1
 		GameState.matches_played += 1
@@ -159,12 +165,15 @@ func _finish_game(won: bool, reason: String) -> void:
 
 
 func _on_retry_button_pressed() -> void:
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
 func _on_arena_button_pressed() -> void:
+	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/environments/nexus_arena.tscn")
 
 
 func _on_menu_button_pressed() -> void:
+	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/menus/main_menu.tscn")

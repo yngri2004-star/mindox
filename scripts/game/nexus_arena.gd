@@ -18,9 +18,55 @@ var _portal_crystals: Array[Node3D] = []
 
 func _ready() -> void:
 	_spawn_bridge_colliders()
+	_spawn_decor_colliders()
 	_upgrade_existing_portals()
 	_spawn_new_game_portals()
 	_upgrade_interactive_terminals()
+
+
+func _spawn_decor_colliders() -> void:
+	var decor_root := get_node_or_null("HubWorldDecor")
+	if decor_root == null:
+		return
+
+	var body := StaticBody3D.new()
+	body.name = "HubDecorColliders"
+	add_child(body)
+
+	var meshes: Array[Node] = []
+	_collect_mesh_instances(decor_root, meshes)
+
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var n: String = mi.name
+		# Suelo principal, plaza central y anillos planos ya tienen colisión o no bloquean.
+		if n.begins_with("CelestialIsland") or n.begins_with("CentralPlaza") or n.begins_with("Torus"):
+			continue
+
+		var aabb: AABB = mi.global_transform * mi.get_aabb()
+		# Ignora decoraciones planas del suelo (flores, tablas), pero SÍ incluye barandales elevados (y >= 0.45).
+		var is_rail: bool = aabb.position.y >= 0.45 and aabb.position.y <= 1.2 and aabb.size.y >= 0.06
+		if (aabb.size.y < 0.28 and not is_rail) or aabb.position.y > 1.2:
+			continue
+		# Ignora piezas gigantes por seguridad (evita bloquear la isla entera).
+		if maxf(aabb.size.x, aabb.size.z) > 10.0:
+			continue
+
+		var col := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = aabb.size
+		col.shape = bs
+		col.position = aabb.get_center()
+		body.add_child(col)
+
+
+func _collect_mesh_instances(node: Node, out_list: Array[Node]) -> void:
+	if node is MeshInstance3D:
+		out_list.append(node)
+	for child in node.get_children():
+		_collect_mesh_instances(child, out_list)
 
 
 func _upgrade_interactive_terminals() -> void:
@@ -68,6 +114,17 @@ func _upgrade_interactive_terminals() -> void:
 		crys.position = Vector3(0, 0.55, 0)
 		child.add_child(crys)
 		_portal_crystals.append(crys)
+
+		# Colisión sólida del pedestal del cristal para que no se pueda atravesar.
+		var ped_body := StaticBody3D.new()
+		var ped_col := CollisionShape3D.new()
+		var ped_shape := CylinderShape3D.new()
+		ped_shape.radius = 0.52
+		ped_shape.height = 1.0
+		ped_col.shape = ped_shape
+		ped_col.position = Vector3(0, -0.2, 0)
+		ped_body.add_child(ped_col)
+		child.add_child(ped_body)
 
 
 func _spawn_bridge_colliders() -> void:
@@ -129,6 +186,17 @@ func _spawn_new_game_portals() -> void:
 				get_tree().call_deferred("change_scene_to_file", target_scene)
 		)
 		pnode.add_child(area)
+
+		# Colisiones sólidas en ambas columnas del arco del portal.
+		for side_x in [-2.2, 2.2]:
+			var col_body := StaticBody3D.new()
+			col_body.position = Vector3(side_x, 2.1, 0.0)
+			var col_shape_node := CollisionShape3D.new()
+			var col_box := BoxShape3D.new()
+			col_box.size = Vector3(0.85, 4.2, 0.85)
+			col_shape_node.shape = col_box
+			col_body.add_child(col_shape_node)
+			pnode.add_child(col_body)
 
 
 func _decorate_portal(pnode: Node3D, title: String, glow_col: Color) -> void:

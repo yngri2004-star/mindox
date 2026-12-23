@@ -62,28 +62,28 @@ Este documento divide el trabajo entre **Integrante A** (tú) e **Integrante B**
 - `export_presets.cfg`
 
 ### Tareas por hacer
-- [ ] **Completar y equilibrar los 5 minijuegos nuevos:**
+- [x] **Completar y equilibrar los 5 minijuegos nuevos:**
   - `sky_tiles`: agregar contador visible de ronda y pantalla/mensaje de victoria o récord antes de volver al Hub.
   - `crystal_dash`: añadir temporizador, obstáculos/plataformas móviles y recompensas claras.
   - `rune_arena`: verificar que la secuencia de símbolos sea clara en pantalla y en el mundo 3D.
   - `bridge_rescue`: conectar habilidades de profesiones (ej. Constructor activa puentes más rápido, Recolector carga más materiales).
   - `orb_target`: mejorar feedback visual/sonoro al acertar orbes en orden.
-- [ ] **Pulir los 3 minijuegos clásicos (`neon_race`, `mind_test`, `core_hack`):**
+- [x] **Pulir los 3 minijuegos clásicos (`neon_race`, `mind_test`, `core_hack`):**
   - Revisar que todos recompensen monedas en `GameState` y puntaje en `MissionManager`, y tengan portal de regreso al Hub.
 - [ ] **Multijugador con Nakama:**
-  - Sincronizar de forma compacta los datos de apariencia (`species`, ropa, colores, mochila, accesorios, profesión) hacia `remote_player.tscn` sin enviar modelos 3D por red.
-  - Probar entrada/salida de sala desde `lobby_menu.tscn` con 2 clientes simultáneos.
+  - [x] Sincronizar de forma compacta los datos de apariencia (`species`, ropa, colores, mochila, accesorios, profesión) hacia `remote_player.tscn` sin enviar modelos 3D por red.
+  - [ ] Probar entrada/salida de sala desde `lobby_menu.tscn` con 2 clientes simultáneos.
 - [ ] **Menú de pausa `☰` y controles táctiles Android:**
   - Probar en móvil real o emulador el menú `☰` (`Reanudar`, `Volver a jugar`, `Salir a la Arena`, `Menú Principal`, `Sonido` y sliders).
-  - Asegurar que `touch_controls.tscn` se oculte automáticamente cuando `PauseOverlay` está abierto.
+  - [x] Asegurar que `touch_controls.tscn` se oculte automáticamente cuando `PauseOverlay` está abierto.
 - [ ] **Exportación Android:**
   - Configurar y documentar la exportación APK de prueba (`export_presets.cfg`), verificando FPS y tamaño de build.
 
 ### Correcciones pendientes (Integrante B)
-- [ ] Verificar que **ningún minijuego** use métodos inexistentes de `MissionManager` o `GameState` (revisar especialmente al completar rondas y al perder).
-- [ ] Confirmar que `AudioManager` y los sliders del menú `☰` guarden el volumen correctamente y no se reinicien al cambiar de escena.
-- [ ] Comprobar que al cambiar de escena desde un minijuego (`Volver a jugar` / `Salir a la Arena` / `Menú Principal`) `get_tree().paused` **siempre vuelva a `false`**.
-- [ ] Revisar que los mensajes de `Misión:` en `game_hud.tscn` no se corten en pantallas anchas o pequeñas de Android.
+- [x] Verificar que **ningún minijuego** use métodos inexistentes de `MissionManager` o `GameState` (revisar especialmente al completar rondas y al perder).
+- [x] Confirmar que `AudioManager` y los sliders del menú `☰` guarden el volumen correctamente y no se reinicien al cambiar de escena.
+- [x] Comprobar que al cambiar de escena desde un minijuego (`Volver a jugar` / `Salir a la Arena` / `Menú Principal`) `get_tree().paused` **siempre vuelva a `false`**.
+- [x] Revisar que los mensajes de `Misión:` en `game_hud.tscn` no se corten en pantallas anchas o pequeñas de Android.
 - [ ] Corregir la fuga de recursos menor reportada al cerrar (`2 ObjectDB instances were leaked at exit` / `1 resources still in use at exit`).
 
 ---

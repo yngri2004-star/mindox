@@ -85,6 +85,7 @@ func _on_node_pressed(idx: int) -> void:
 
 	if _is_circuit_connected():
 		_circuit_solved = true
+		AudioManager.play_sfx("collect")
 		code_input.editable = true
 		hack_button.disabled = false
 		status_label.text = "¡Circuito conectado! Ingresa la clave de 3 dígitos."
@@ -169,6 +170,7 @@ func _finish_game(won: bool, reason: String) -> void:
 	if won:
 		AudioManager.play_sfx("victory")
 		var reward: int = GameState.SCORE_REWARDS["minigame_win"]
+		MissionManager.session_score += reward
 		GameState.total_score += reward
 		GameState.wins += 1
 		GameState.matches_played += 1
@@ -191,12 +193,15 @@ func _finish_game(won: bool, reason: String) -> void:
 
 
 func _on_retry_button_pressed() -> void:
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
 func _on_arena_button_pressed() -> void:
+	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/environments/nexus_arena.tscn")
 
 
 func _on_menu_button_pressed() -> void:
+	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/menus/main_menu.tscn")

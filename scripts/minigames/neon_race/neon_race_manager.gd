@@ -39,7 +39,8 @@ func _process(delta: float) -> void:
 		hud.timer_running = true
 		hud.set_objective("Llega a la meta neón")
 		get_tree().create_timer(0.8).timeout.connect(func() -> void:
-			countdown_label.visible = false
+			if is_instance_valid(countdown_label):
+				countdown_label.visible = false
 		)
 
 
@@ -71,7 +72,8 @@ func _on_finish_zone_body_entered(body: Node3D) -> void:
 
 	var final_time: float = hud.elapsed_seconds
 	var reward: int = GameState.SCORE_REWARDS["minigame_win"]
-	hud.set_score(reward)
+	MissionManager.session_score += reward
+	hud.set_score(MissionManager.session_score)
 	hud.set_objective("¡Carrera completada!")
 
 	GameState.total_score += reward
@@ -93,14 +95,17 @@ func _on_finish_zone_body_entered(body: Node3D) -> void:
 
 
 func _on_retry_button_pressed() -> void:
+	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
 func _on_arena_button_pressed() -> void:
+	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file("res://scenes/environments/nexus_arena.tscn")
 
 
 func _on_menu_button_pressed() -> void:
+	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().change_scene_to_file("res://scenes/menus/main_menu.tscn")
