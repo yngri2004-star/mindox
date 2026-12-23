@@ -17,6 +17,7 @@ func _ready() -> void:
 func _on_volume_slider_value_changed(value: float) -> void:
 	GameState.master_volume = value / 100.0
 	GameState.apply_audio_settings()
+	AudioManager.apply_volumes()
 	_update_labels()
 
 

@@ -22,6 +22,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	if body is CharacterBody3D:
 		mark_collected()
+		AudioManager.play_sfx("collect")
 		collected.emit(crystal_id)
 		NakamaManager.send_expedition_event("crystal", crystal_id)
 

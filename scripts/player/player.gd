@@ -24,6 +24,8 @@ var can_move: bool = true
 var _speed_multiplier: float = 1.0
 var _boost_time_left: float = 0.0
 var _nearby_interactable: Node = null
+var _anim_player: AnimationPlayer = null
+var _celebrating: bool = false
 
 
 func _ready() -> void:
@@ -31,40 +33,24 @@ func _ready() -> void:
 	# Evita que el SpringArm3D choque contra el propio cuerpo del jugador.
 	spring_arm.add_excluded_object(get_rid())
 	mouse_sensitivity = GameState.camera_sensitivity
+	_anim_player = visuals.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_configure_looping_animations()
 	_apply_customization()
+	_play_anim(&"idle")
+
+
+func _configure_looping_animations() -> void:
+	if _anim_player == null:
+		return
+	for anim_name in ["idle", "walk", "run", "celebrate"]:
+		if _anim_player.has_animation(anim_name):
+			_anim_player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 
 
 func _apply_customization() -> void:
-	var body_mesh := visuals.get_node_or_null("MeshInstance3D") as MeshInstance3D
-	if body_mesh and body_mesh.mesh:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = GameState.suit_color
-		mat.metallic = 0.4
-		mat.roughness = 0.35
-		body_mesh.material_override = mat
-
-	var visor_mat := StandardMaterial3D.new()
-	visor_mat.albedo_color = GameState.visor_color
-	visor_mat.emission_enabled = true
-	visor_mat.emission = GameState.visor_color
-	visor_mat.emission_energy_multiplier = 2.0
-
-	var visor_mesh := visuals.get_node_or_null("VisorMesh") as MeshInstance3D
-	if visor_mesh:
-		visor_mesh.material_override = visor_mat
-
-	var antenna := visuals.get_node_or_null("AntennaAccessory") as MeshInstance3D
-	var halo := visuals.get_node_or_null("HaloAccessory") as MeshInstance3D
-	if antenna:
-		antenna.visible = GameState.accessory_id == 1
-		antenna.material_override = visor_mat
-	if halo:
-		halo.visible = GameState.accessory_id == 2
-		halo.material_override = visor_mat
-
-	var backpack := visuals.get_node_or_null("BackpackMesh") as MeshInstance3D
-	if backpack:
-		backpack.visible = GameState.backpack_enabled
+	var model := visuals.get_node_or_null("AdventurerModel")
+	if model:
+		CharacterAppearance.apply_to_model(model, {})
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -104,6 +90,7 @@ func _physics_process(delta: float) -> void:
 	# 2. Salto con teclado (o botón táctil mediante request_jump()).
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
+		AudioManager.play_sfx("jump")
 
 	# 3. Leer dirección de entrada (teclado o joystick virtual).
 	var input_dir: Vector2 = external_move_input
@@ -144,12 +131,33 @@ func _rotate_camera(delta_angles: Vector2) -> void:
 
 
 func _update_movement_state() -> void:
+	if _celebrating:
+		return
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	var next_state: StringName = &"idle"
 	if not is_on_floor():
-		current_state = &"jump" if velocity.y > 0.0 else &"fall"
-	elif Vector2(velocity.x, velocity.z).length() > 0.1:
-		current_state = &"walk"
-	else:
-		current_state = &"idle"
+		next_state = &"jump" if velocity.y > 0.0 else &"fall"
+	elif horiz_speed > 6.6:
+		next_state = &"run"
+	elif horiz_speed > 0.15:
+		next_state = &"walk"
+
+	if next_state != current_state:
+		current_state = next_state
+		_play_anim(current_state)
+
+
+func _play_anim(anim_name: StringName) -> void:
+	if _anim_player == null:
+		return
+	var target := str(anim_name)
+	if _anim_player.has_animation(target) and _anim_player.current_animation != target:
+		_anim_player.play(target, 0.15)
+
+
+func play_celebrate() -> void:
+	_celebrating = true
+	_play_anim(&"celebrate")
 
 
 ## Permite que el joystick virtual de Android envíe la dirección de movimiento.
@@ -161,6 +169,7 @@ func set_move_input(direction: Vector2) -> void:
 func request_jump() -> void:
 	if is_on_floor():
 		velocity.y = jump_velocity
+		AudioManager.play_sfx("jump")
 
 
 ## Gancho para futuras interacciones con objetos, terminales o pistas.

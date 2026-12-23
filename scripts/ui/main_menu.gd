@@ -1,10 +1,18 @@
 extends Control
 ## Controlador del Menú Principal de MINDOX (Aventura Fantástica).
 
+const SPECIES_SCENES := {
+	"human_male": "res://assets/characters/humans/human_male.glb",
+	"human_female": "res://assets/characters/humans/human_female.glb",
+	"fox_male": "res://assets/characters/animals/fox_adventurer.glb",
+	"fox_female": "res://assets/characters/animals/fox_adventurer.glb",
+}
+
 @onready var player_name_label: Label = $UIRoot/MainVBox/TopBar/PlayerCard/PlayerRow/NameLabel
 @onready var level_label: Label = $UIRoot/MainVBox/TopBar/PlayerCard/PlayerRow/LevelLabel
 @onready var coins_label: Label = $UIRoot/MainVBox/TopBar/PlayerCard/PlayerRow/CoinsLabel
 @onready var avatar_preview: Node3D = $WorldBackground/SubViewport/PreviewScene/AvatarPivot
+@onready var windmill_blades: Node3D = get_node_or_null("WorldBackground/SubViewport/PreviewScene/WindmillBlades")
 @onready var ui_root: MarginContainer = $UIRoot
 
 
@@ -23,34 +31,31 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(avatar_preview):
 		avatar_preview.rotate_y(delta * 0.45)
+	if is_instance_valid(windmill_blades):
+		windmill_blades.rotate_z(delta * 0.55)
 
 
 func _apply_preview_customization() -> void:
-	var body_mesh := avatar_preview.get_node_or_null("BodyMesh") as MeshInstance3D
-	if body_mesh:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = GameState.suit_color
-		mat.roughness = 0.45
-		body_mesh.material_override = mat
+	var key := "%s_%s" % [GameState.species_id, GameState.body_type]
+	var model := avatar_preview.get_node_or_null("AdventurerModel")
+	if SPECIES_SCENES.has(key) and ResourceLoader.exists(SPECIES_SCENES[key]):
+		var packed := load(SPECIES_SCENES[key]) as PackedScene
+		if packed:
+			var new_model := packed.instantiate() as Node3D
+			if new_model:
+				new_model.name = "AdventurerModel"
+				if model:
+					avatar_preview.remove_child(model)
+					model.queue_free()
+				avatar_preview.add_child(new_model)
+				model = new_model
 
-	var visor_mat := StandardMaterial3D.new()
-	visor_mat.albedo_color = GameState.visor_color
-	visor_mat.emission_enabled = true
-	visor_mat.emission = GameState.visor_color
-	visor_mat.emission_energy_multiplier = 0.8
-
-	var visor_mesh := avatar_preview.get_node_or_null("VisorMesh") as MeshInstance3D
-	if visor_mesh:
-		visor_mesh.material_override = visor_mat
-
-	var antenna := avatar_preview.get_node_or_null("AntennaAccessory") as MeshInstance3D
-	var halo := avatar_preview.get_node_or_null("HaloAccessory") as MeshInstance3D
-	if antenna:
-		antenna.visible = GameState.accessory_id == 1
-		antenna.material_override = visor_mat
-	if halo:
-		halo.visible = GameState.accessory_id == 2
-		halo.material_override = visor_mat
+	if model:
+		CharacterAppearance.apply_to_model(model, {})
+		var anim := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if anim and anim.has_animation("idle"):
+			anim.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+			anim.play("idle")
 
 
 func _on_play_button_pressed() -> void:

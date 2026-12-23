@@ -167,6 +167,7 @@ func _finish_game(won: bool, reason: String) -> void:
 	hack_button.disabled = true
 
 	if won:
+		AudioManager.play_sfx("victory")
 		var reward: int = GameState.SCORE_REWARDS["minigame_win"]
 		GameState.total_score += reward
 		GameState.wins += 1
@@ -180,6 +181,7 @@ func _finish_game(won: bool, reason: String) -> void:
 			GameState.total_score,
 		]
 	else:
+		AudioManager.play_sfx("alert")
 		GameState.matches_played += 1
 		GameState.record_match("CORE HACK", false, 0)
 		result_title.text = "HACKEO FALLIDO"

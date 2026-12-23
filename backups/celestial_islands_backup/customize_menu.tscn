@@ -1,0 +1,334 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/customize_menu.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/customization/character_preview_stage.tscn" id="3_stage"]
+
+[sub_resource type="Gradient" id="Gradient_sky_bg"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.18, 0.64, 0.96, 1, 0.36, 0.82, 0.94, 1, 0.68, 0.94, 0.88, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky_bg"]
+gradient = SubResource("Gradient_sky_bg")
+fill_from = Vector2(0.5, 0)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cloud_deco"]
+bg_color = Color(1, 0.99, 0.96, 0.32)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_coins_pill"]
+bg_color = Color(1.0, 0.84, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.86, 0.56, 0.10, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_preview_frame"]
+bg_color = Color(0.99, 0.98, 0.94, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.98, 0.78, 0.24, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0.08, 0.28, 0.42, 0.22)
+shadow_size = 12
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_save"]
+bg_color = Color(0.18, 0.74, 0.42, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.98, 0.82, 0.28, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_back"]
+bg_color = Color(0.94, 0.42, 0.40, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(1.0, 0.82, 0.68, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_reset"]
+bg_color = Color(0.16, 0.68, 0.78, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.75, 0.96, 1.0, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+
+[node name="CustomizeMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_sky_bg")
+expand_mode = 1
+
+[node name="BackdropDecor" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CloudLeft" type="Panel" parent="BackdropDecor"]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 56.0
+offset_right = 280.0
+offset_bottom = 134.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cloud_deco")
+
+[node name="CloudRight" type="Panel" parent="BackdropDecor"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 42.0
+offset_right = -40.0
+offset_bottom = 126.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cloud_deco")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="MarginContainer/RootVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.99, 0.95, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.30, 0.50, 0.55)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 25
+text = "✨ CREADOR DE AVENTURERO MINDOX"
+
+[node name="CoinsPill" type="PanelContainer" parent="MarginContainer/RootVBox/HeaderRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_coins_pill")
+
+[node name="CoinsLabel" type="Label" parent="MarginContainer/RootVBox/HeaderRow/CoinsPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.18, 0.02, 1)
+theme_override_font_sizes/font_size = 16
+text = "🪙 0 Monedas"
+
+[node name="BodyHBox" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="CategoriesPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox"]
+custom_minimum_size = Vector2(226, 0)
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MarginContainer/RootVBox/BodyHBox/CategoriesPanel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="CategoriesBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/CategoriesPanel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CenterColumn" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.45
+theme_override_constants/separation = 8
+
+[node name="PreviewFrame" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_preview_frame")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewFrame"]
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewFrame/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(460, 420)
+render_target_update_mode = 4
+
+[node name="CharacterPreviewStage" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewFrame/SubViewportContainer/SubViewport" instance=ExtResource("3_stage")]
+
+[node name="PreviewControlsRow" type="HBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="RotateLeftButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "↺"
+
+[node name="RotateRightButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "↻"
+
+[node name="ZoomOutButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "−"
+
+[node name="ZoomInButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "+"
+
+[node name="AnimIdleButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "Espera"
+
+[node name="AnimWalkButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "Caminar"
+
+[node name="AnimCelebrateButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "Celebrar"
+
+[node name="OptionsPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox"]
+custom_minimum_size = Vector2(356, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+
+[node name="OptionsVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OptionsTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.42, 0.72, 1)
+theme_override_font_sizes/font_size = 18
+text = "OPCIONES"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="MarginContainer/RootVBox/BodyHBox/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="OptionsBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/OptionsPanel/OptionsVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="BottomBar" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StatusLabel" type="Label" parent="MarginContainer/RootVBox/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.99, 0.94, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.28, 0.42, 0.5)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+
+[node name="ResetButton" type="Button" parent="MarginContainer/RootVBox/BottomBar"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_reset")
+text = "↺ RESTABLECER"
+
+[node name="SaveButton" type="Button" parent="MarginContainer/RootVBox/BottomBar"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_save")
+text = "✓ GUARDAR"
+
+[node name="BackButton" type="Button" parent="MarginContainer/RootVBox/BottomBar"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_back")
+text = "← VOLVER"
+
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/RotateLeftButton" to="." method="_on_rotate_left_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/RotateRightButton" to="." method="_on_rotate_right_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/ZoomOutButton" to="." method="_on_zoom_out_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/ZoomInButton" to="." method="_on_zoom_in_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/AnimIdleButton" to="." method="_on_anim_idle_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/AnimWalkButton" to="." method="_on_anim_walk_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/AnimCelebrateButton" to="." method="_on_anim_celebrate_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BottomBar/ResetButton" to="." method="_on_reset_button_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BottomBar/SaveButton" to="." method="_on_save_button_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BottomBar/BackButton" to="." method="_on_back_button_pressed"]

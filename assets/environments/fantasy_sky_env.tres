@@ -1,19 +1,35 @@
 [gd_resource type="Environment" format=3]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_fantasy"]
-sky_top_color = Color(0.26, 0.62, 0.96, 1)
-sky_horizon_color = Color(0.75, 0.9, 1.0, 1)
-ground_bottom_color = Color(0.45, 0.65, 0.82, 1)
-ground_horizon_color = Color(0.75, 0.9, 1.0, 1)
-sun_angle_max = 28.0
+[ext_resource type="Shader" path="res://assets/shaders/celestial_aurora_sky.gdshader" id="1_sky_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_aurora"]
+shader = ExtResource("1_sky_shader")
+shader_parameter/sky_zenith = Color(0.03, 0.08, 0.24, 1)
+shader_parameter/sky_mid = Color(0.07, 0.22, 0.48, 1)
+shader_parameter/sky_horizon = Color(0.18, 0.42, 0.64, 1)
+shader_parameter/aurora_violet = Color(0.76, 0.22, 0.94, 1)
+shader_parameter/aurora_cyan = Color(0.12, 0.78, 0.92, 1)
 
 [sub_resource type="Sky" id="Sky_fantasy"]
-sky_material = SubResource("ProceduralSkyMaterial_fantasy")
+sky_material = SubResource("ShaderMaterial_aurora")
 
 [resource]
 background_mode = 2
 sky = SubResource("Sky_fantasy")
 ambient_light_source = 3
-ambient_light_color = Color(0.88, 0.94, 1.0, 1)
-ambient_light_energy = 0.75
+ambient_light_color = Color(0.54, 0.68, 0.88, 1)
+ambient_light_energy = 0.28
 tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.14, 0.30, 0.56, 1)
+fog_light_energy = 0.72
+fog_sun_scatter = 0.14
+fog_density = 0.0052
+fog_aerial_perspective = 0.56
+glow_enabled = true
+glow_intensity = 0.28
+glow_bloom = 0.04
+adjustment_enabled = true
+adjustment_brightness = 0.82
+adjustment_contrast = 1.16
+adjustment_saturation = 1.24

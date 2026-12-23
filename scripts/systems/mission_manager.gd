@@ -37,7 +37,7 @@ const GAME_MODES := {
 		"duration": "10-12 min",
 		"team_range": "2-5 jugadores",
 		"type": "Cooperativo",
-		"entry_scene": "res://scenes/worlds/islas_celestiales.tscn",
+		"entry_scene": "res://scenes/worlds/bosque_eldoria.tscn",
 	},
 	"CAZA_TESORO": {
 		"title": "CAZA DEL TESORO",
@@ -45,7 +45,7 @@ const GAME_MODES := {
 		"duration": "10-15 min",
 		"team_range": "2-5 jugadores",
 		"type": "Cooperativo / 2 Equipos",
-		"entry_scene": "res://scenes/worlds/islas_celestiales.tscn",
+		"entry_scene": "res://scenes/worlds/bosque_eldoria.tscn",
 	},
 	"DESAFIO_AVENTURA": {
 		"title": "DESAFÍO DE AVENTURA",

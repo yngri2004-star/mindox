@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/customization/catalog_item_card.gd" id="1_card_script"]
+
+[node name="CatalogItemCard" type="PanelContainer"]
+custom_minimum_size = Vector2(146, 204)
+size_flags_horizontal = 3
+script = ExtResource("1_card_script")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="TopRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="RarityBadge" type="PanelContainer" parent="VBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RarityLabel" type="Label" parent="VBox/TopRow/RarityBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "COMÚN"
+
+[node name="ThumbFrame" type="PanelContainer" parent="VBox"]
+custom_minimum_size = Vector2(0, 122)
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 3.0
+mouse_filter = 2
+
+[node name="ThumbRect" type="TextureRect" parent="VBox/ThumbFrame"]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NameLabel" type="Label" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.14, 0.22, 0.34, 1)
+theme_override_font_sizes/font_size = 13
+text = "Mochila"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StatusLabel" type="Label" parent="VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.16, 0.48, 0.78, 1)
+theme_override_font_sizes/font_size = 11
+text = "DISPONIBLE"
+horizontal_alignment = 1

@@ -1,38 +1,17 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_remote_body"]
-albedo_color = Color(0.55, 0.2, 0.9, 1)
-metallic = 0.35
-roughness = 0.4
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_remote"]
-material = SubResource("StandardMaterial3D_remote_body")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_remote_visor"]
-albedo_color = Color(1.0, 0.85, 0.2, 1)
-emission_enabled = true
-emission = Color(1.0, 0.8, 0.2, 1)
-emission_energy_multiplier = 1.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_remote_visor"]
-material = SubResource("StandardMaterial3D_remote_visor")
-size = Vector3(0.55, 0.18, 0.25)
+[ext_resource type="PackedScene" path="res://assets/characters/adventurer_v2.glb" id="1_adventurer"]
 
 [node name="RemotePlayer" type="Node3D"]
 
 [node name="Visuals" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
-[node name="BodyMesh" type="MeshInstance3D" parent="Visuals"]
-mesh = SubResource("CapsuleMesh_remote")
-
-[node name="VisorMesh" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.42)
-mesh = SubResource("BoxMesh_remote_visor")
+[node name="AdventurerModel" parent="Visuals" instance=ExtResource("1_adventurer")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
 
 [node name="NameLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
 billboard = 1
-text = "Agente"
+text = "Aventurero"
 font_size = 36
 outline_size = 8

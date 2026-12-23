@@ -2,73 +2,41 @@
 
 [ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="2_script"]
-[ext_resource type="Environment" path="res://assets/environments/fantasy_sky_env.tres" id="3_env"]
-[ext_resource type="Material" path="res://assets/materials/mat_fantasy_grass.tres" id="4_grass"]
-[ext_resource type="Material" path="res://assets/materials/mat_fantasy_earth.tres" id="5_earth"]
-[ext_resource type="Material" path="res://assets/materials/mat_fantasy_wood.tres" id="6_wood"]
-[ext_resource type="Material" path="res://assets/materials/mat_fantasy_foliage.tres" id="7_foliage"]
-[ext_resource type="Material" path="res://assets/materials/mat_fantasy_stone.tres" id="8_stone"]
+[ext_resource type="Environment" path="res://assets/environments/main_menu_sky_env.tres" id="3_env"]
+[ext_resource type="PackedScene" path="res://assets/characters/humans/human_male.glb" id="4_adventurer"]
+[ext_resource type="PackedScene" path="res://assets/environments/main_menu_world/main_menu_archipelago.glb" id="5_world"]
+[ext_resource type="PackedScene" path="res://assets/environments/main_menu_world/windmill_blades.glb" id="6_blades"]
+[ext_resource type="PackedScene" path="res://assets/environments/celestial_world/distant_mountain_range.glb" id="7_mountains"]
+[ext_resource type="PackedScene" path="res://assets/environments/celestial_world/celestial_cloud_a.glb" id="8_cloud"]
+[ext_resource type="Shader" path="res://assets/shaders/waterfall_turquoise.gdshader" id="9_water_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_sunset_water"]
+shader = ExtResource("9_water_shader")
+shader_parameter/water_deep = Color(0.10, 0.72, 0.88, 0.90)
+shader_parameter/water_foam = Color(1.0, 0.96, 0.88, 0.96)
+shader_parameter/speed = 1.55
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_waterfall"]
+material = SubResource("ShaderMat_sunset_water")
+size = Vector2(1.1, 4.6)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_btn"]
-bg_color = Color(0.22, 0.72, 0.42, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
+bg_color = Color(0.16, 0.68, 0.38, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
 border_width_bottom = 4
-border_color = Color(0.96, 0.82, 0.38, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-shadow_color = Color(0.12, 0.25, 0.18, 0.25)
-shadow_size = 8
+border_color = Color(0.96, 0.80, 0.32, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.10, 0.16, 0.12, 0.3)
+shadow_size = 6
 content_margin_left = 28.0
 content_margin_top = 14.0
 content_margin_right = 28.0
 content_margin_bottom = 14.0
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_island_top"]
-material = ExtResource("4_grass")
-top_radius = 4.2
-bottom_radius = 4.0
-height = 0.5
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_island_base"]
-material = ExtResource("5_earth")
-top_radius = 3.9
-bottom_radius = 1.6
-height = 2.2
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
-material = ExtResource("8_stone")
-top_radius = 1.1
-bottom_radius = 1.3
-height = 0.3
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
-material = ExtResource("6_wood")
-top_radius = 0.18
-bottom_radius = 0.26
-height = 1.8
-
-[sub_resource type="SphereMesh" id="SphereMesh_leaves"]
-material = ExtResource("7_foliage")
-radius = 1.1
-height = 1.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_avatar"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_visor"]
-size = Vector3(0.55, 0.18, 0.25)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_antenna"]
-top_radius = 0.03
-bottom_radius = 0.05
-height = 0.45
-
-[sub_resource type="TorusMesh" id="TorusMesh_halo"]
-inner_radius = 0.35
-outer_radius = 0.45
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -100,54 +68,43 @@ render_target_update_mode = 4
 environment = ExtResource("3_env")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="WorldBackground/SubViewport/PreviewScene"]
-transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 4)
-light_color = Color(1, 0.97, 0.9, 1)
-light_energy = 1.15
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 5)
+light_color = Color(1, 0.88, 0.74, 1)
+light_energy = 1.05
 shadow_enabled = true
 
+[node name="WindmillWarmLight" type="OmniLight3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 1.8, -3.5)
+light_color = Color(1, 0.72, 0.32, 1)
+light_energy = 1.1
+omni_range = 6.0
+
 [node name="Camera3D" type="Camera3D" parent="WorldBackground/SubViewport/PreviewScene"]
-transform = Transform3D(0.965926, -0.0669873, 0.25, 0, 0.965926, 0.258819, -0.258819, -0.25, 0.933013, 1.5, 2.5, 5.4)
-fov = 50.0
+transform = Transform3D(0.965926, -0.0569873, 0.25, 0, 0.965926, 0.258819, -0.258819, -0.22, 0.933013, 1.35, 2.35, 5.5)
+fov = 48.0
 
-[node name="IslandTop" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
-mesh = SubResource("CylinderMesh_island_top")
+[node name="MainArchipelago" parent="WorldBackground/SubViewport/PreviewScene" instance=ExtResource("5_world")]
 
-[node name="IslandBase" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, 0)
-mesh = SubResource("CylinderMesh_island_base")
+[node name="WindmillBlades" parent="WorldBackground/SubViewport/PreviewScene" instance=ExtResource("6_blades")]
+transform = Transform3D(0.90, 0, -0.43, 0, 1, 0, 0.43, 0, 0.90, -4.92, 2.22, -3.95)
 
-[node name="Pedestal" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.15, 0.3)
-mesh = SubResource("CylinderMesh_pedestal")
+[node name="MountainRange" parent="WorldBackground/SubViewport/PreviewScene" instance=ExtResource("7_mountains")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5.5, -36.0)
 
-[node name="TreeTrunk" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.9, -1.2)
-mesh = SubResource("CylinderMesh_trunk")
+[node name="WaterfallFar" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
+transform = Transform3D(0.94, 0, -0.34, 0, 0, -1, 0.34, 0.94, 0, 6.2, -0.8, -11.5)
+mesh = SubResource("PlaneMesh_waterfall")
 
-[node name="TreeLeaves" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 2.2, -1.2)
-mesh = SubResource("SphereMesh_leaves")
+[node name="Cloud1" parent="WorldBackground/SubViewport/PreviewScene" instance=ExtResource("8_cloud")]
+transform = Transform3D(2.2, 0, 0, 0, 1.5, 0, 0, 0, 1.8, -11.0, 5.8, -22.0)
+
+[node name="Cloud2" parent="WorldBackground/SubViewport/PreviewScene" instance=ExtResource("8_cloud")]
+transform = Transform3D(2.5, 0, 0, 0, 1.7, 0, 0, 0, 2.0, 10.5, 6.4, -24.5)
 
 [node name="AvatarPivot" type="Node3D" parent="WorldBackground/SubViewport/PreviewScene"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.3, 0.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0.18, 0.3)
 
-[node name="BodyMesh" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot"]
-mesh = SubResource("CapsuleMesh_avatar")
-
-[node name="VisorMesh" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.42)
-mesh = SubResource("BoxMesh_visor")
-
-[node name="AntennaAccessory" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot"]
-visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.15, 0)
-mesh = SubResource("CylinderMesh_antenna")
-
-[node name="HaloAccessory" type="MeshInstance3D" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot"]
-visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
-mesh = SubResource("TorusMesh_halo")
+[node name="AdventurerModel" parent="WorldBackground/SubViewport/PreviewScene/AvatarPivot" instance=ExtResource("4_adventurer")]
 
 [node name="UIRoot" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -182,13 +139,13 @@ text = "Agente"
 
 [node name="LevelLabel" type="Label" parent="UIRoot/MainVBox/TopBar/PlayerCard/PlayerRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.16, 0.52, 0.3, 1)
+theme_override_colors/font_color = Color(0.10, 0.44, 0.24, 1)
 theme_override_font_sizes/font_size = 17
 text = "Niv. 1"
 
 [node name="CoinsLabel" type="Label" parent="UIRoot/MainVBox/TopBar/PlayerCard/PlayerRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.52, 0.08, 1)
+theme_override_colors/font_color = Color(0.56, 0.34, 0.04, 1)
 theme_override_font_sizes/font_size = 17
 text = "150 Monedas"
 
@@ -225,14 +182,14 @@ theme_override_constants/separation = 10
 
 [node name="TitleLabel" type="Label" parent="UIRoot/MainVBox/CenterLeftArea/TitleCard/TitleLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
+theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 theme_override_font_sizes/font_size = 46
 text = "MINDOX"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="UIRoot/MainVBox/CenterLeftArea/TitleCard/TitleLayout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.22, 0.54, 0.34, 1)
+theme_override_colors/font_color = Color(0.46, 0.28, 0.10, 1)
 theme_override_font_sizes/font_size = 15
 text = "EXPLORA · COOPERA · DESCUBRE"
 horizontal_alignment = 1
@@ -240,6 +197,7 @@ horizontal_alignment = 1
 [node name="PlayButton" type="Button" parent="UIRoot/MainVBox/CenterLeftArea/TitleCard/TitleLayout"]
 custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.99, 0.95, 1)
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("StyleBoxFlat_play_btn")
 text = "JUGAR"

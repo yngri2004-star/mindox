@@ -20,7 +20,42 @@ content_margin_top = 6.0
 content_margin_right = 14.0
 content_margin_bottom = 6.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mission_pill"]
+bg_color = Color(0.96, 0.88, 0.78, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.72, 0.52, 0.24, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pause_card"]
+bg_color = Color(0.98, 0.96, 0.91, 0.97)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.84, 0.68, 0.30, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.05, 0.08, 0.14, 0.45)
+shadow_size = 14
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+
 [node name="GameHud" type="CanvasLayer"]
+process_mode = 3
 script = ExtResource("2_script")
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
@@ -71,15 +106,140 @@ text = "Explora MINDOX"
 horizontal_alignment = 1
 
 [node name="MenuButton" type="Button" parent="MarginContainer/VBox/TopPanel/TopBar"]
+custom_minimum_size = Vector2(46, 36)
 layout_mode = 2
-text = "MENÚ"
+theme_override_font_sizes/font_size = 22
+tooltip_text = "Pausa y Opciones"
+text = "☰"
 
-[node name="MissionLabel" type="Label" parent="MarginContainer/VBox"]
+[node name="MissionPill" type="PanelContainer" parent="MarginContainer/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.24, 0.34, 1)
-theme_override_font_sizes/font_size = 15
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_mission_pill")
+
+[node name="MissionLabel" type="Label" parent="MarginContainer/VBox/MissionPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
+theme_override_font_sizes/font_size = 14
 text = "Misión: ..."
 
 [node name="TouchControls" parent="." instance=ExtResource("3_touch")]
 
+[node name="PauseOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+
+[node name="Backdrop" type="ColorRect" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.08, 0.15, 0.62)
+
+[node name="CenterContainer" type="CenterContainer" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseCard" type="PanelContainer" parent="PauseOverlay/CenterContainer"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pause_card")
+
+[node name="VBox" type="VBoxContainer" parent="PauseOverlay/CenterContainer/PauseCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.24, 0.40, 1)
+theme_override_font_sizes/font_size = 22
+text = "PAUSA · MINDOX"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+layout_mode = 2
+
+[node name="ResumeButton" type="Button" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "▶  Reanudar"
+
+[node name="RestartButton" type="Button" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "↻  Volver a jugar"
+
+[node name="HubButton" type="Button" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "🏛  Salir a la Arena"
+
+[node name="MainMenuButton" type="Button" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "🏠  Menú Principal"
+
+[node name="HSeparator2" type="HSeparator" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+layout_mode = 2
+
+[node name="MuteButton" type="Button" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+text = "🔊  Sonido: ACTIVADO"
+
+[node name="MusicRow" type="HBoxContainer" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MusicLabel" type="Label" parent="PauseOverlay/CenterContainer/PauseCard/VBox/MusicRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.22, 0.26, 1)
+text = "Música"
+
+[node name="MusicSlider" type="HSlider" parent="PauseOverlay/CenterContainer/PauseCard/VBox/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.7
+
+[node name="SfxRow" type="HBoxContainer" parent="PauseOverlay/CenterContainer/PauseCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SfxLabel" type="Label" parent="PauseOverlay/CenterContainer/PauseCard/VBox/SfxRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.22, 0.26, 1)
+text = "Efectos"
+
+[node name="SfxSlider" type="HSlider" parent="PauseOverlay/CenterContainer/PauseCard/VBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 0.85
+
 [connection signal="pressed" from="MarginContainer/VBox/TopPanel/TopBar/MenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="pressed" from="PauseOverlay/CenterContainer/PauseCard/VBox/ResumeButton" to="." method="_on_resume_pressed"]
+[connection signal="pressed" from="PauseOverlay/CenterContainer/PauseCard/VBox/RestartButton" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="PauseOverlay/CenterContainer/PauseCard/VBox/HubButton" to="." method="_on_hub_pressed"]
+[connection signal="pressed" from="PauseOverlay/CenterContainer/PauseCard/VBox/MainMenuButton" to="." method="_on_main_menu_pressed"]
+[connection signal="pressed" from="PauseOverlay/CenterContainer/PauseCard/VBox/MuteButton" to="." method="_on_mute_pressed"]
+[connection signal="value_changed" from="PauseOverlay/CenterContainer/PauseCard/VBox/MusicRow/MusicSlider" to="." method="_on_music_slider_changed"]
+[connection signal="value_changed" from="PauseOverlay/CenterContainer/PauseCard/VBox/SfxRow/SfxSlider" to="." method="_on_sfx_slider_changed"]

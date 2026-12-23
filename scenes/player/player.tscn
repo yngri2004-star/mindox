@@ -1,79 +1,26 @@
 [gd_scene format=3 uid="uid://kgbuh7nn8i8"]
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player_script"]
+[ext_resource type="PackedScene" path="res://assets/characters/adventurer_v2.glb" id="2_adventurer"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xpk6k"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
-albedo_color = Color(0.11, 0.16, 0.28, 1)
-metallic = 0.4
-roughness = 0.35
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_q5m4o"]
-material = SubResource("StandardMaterial3D_body")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_visor"]
-albedo_color = Color(0.0, 0.9, 1.0, 1)
-emission_enabled = true
-emission = Color(0.0, 0.85, 1.0, 1)
-emission_energy_multiplier = 2.0
-
-[sub_resource type="BoxMesh" id="BoxMesh_visor"]
-material = SubResource("StandardMaterial3D_visor")
-size = Vector3(0.55, 0.18, 0.25)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_antenna"]
-material = SubResource("StandardMaterial3D_visor")
-top_radius = 0.03
-bottom_radius = 0.05
-height = 0.45
-
-[sub_resource type="TorusMesh" id="TorusMesh_halo"]
-material = SubResource("StandardMaterial3D_visor")
-inner_radius = 0.35
-outer_radius = 0.45
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_backpack"]
-albedo_color = Color(0.56, 0.36, 0.2, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_backpack"]
-material = SubResource("StandardMaterial3D_backpack")
-size = Vector3(0.52, 0.62, 0.28)
+radius = 0.4
+height = 1.8
 
 [node name="Player" type="CharacterBody3D" unique_id=678133102]
 script = ExtResource("1_player_script")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1812482311]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_xpk6k")
 
 [node name="Visuals" type="Node3D" parent="." unique_id=1100223344]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Visuals" unique_id=44270283]
-mesh = SubResource("CapsuleMesh_q5m4o")
-
-[node name="VisorMesh" type="MeshInstance3D" parent="Visuals" unique_id=1100223345]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, -0.42)
-mesh = SubResource("BoxMesh_visor")
-
-[node name="AntennaAccessory" type="MeshInstance3D" parent="Visuals"]
-visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.15, 0)
-mesh = SubResource("CylinderMesh_antenna")
-
-[node name="HaloAccessory" type="MeshInstance3D" parent="Visuals"]
-visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
-mesh = SubResource("TorusMesh_halo")
-
-[node name="BackpackMesh" type="MeshInstance3D" parent="Visuals"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.48)
-mesh = SubResource("BoxMesh_backpack")
+[node name="AdventurerModel" parent="Visuals" instance=ExtResource("2_adventurer")]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=1100223346]
-transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 1.65, 0)
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 1.55, 0)
 
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot" unique_id=1100223347]
 spring_length = 4.5

@@ -32,6 +32,7 @@ func interact() -> void:
 	if _used:
 		return
 	_used = true
+	AudioManager.play_sfx("collect")
 
 	match terminal_type:
 		"CLUE":

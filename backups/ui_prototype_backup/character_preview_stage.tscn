@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/customization/character_preview_stage.gd" id="1_script"]
+[ext_resource type="Environment" path="res://assets/environments/fantasy_sky_env.tres" id="2_env"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_stone.tres" id="3_stone"]
+[ext_resource type="Material" path="res://assets/materials/mat_fantasy_gold.tres" id="4_gold"]
+[ext_resource type="PackedScene" path="res://assets/characters/adventurer_v2.glb" id="5_adventurer"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
+material = ExtResource("3_stone")
+top_radius = 1.05
+bottom_radius = 1.25
+height = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ring"]
+material = ExtResource("4_gold")
+top_radius = 1.1
+bottom_radius = 1.1
+height = 0.06
+
+[node name="CharacterPreviewStage" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_env")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 6, 4)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.984808, 0.173648, 0, -0.173648, 0.984808, 0, 1.45, 3.4)
+fov = 42.0
+
+[node name="Pedestal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.125, 0)
+mesh = SubResource("CylinderMesh_pedestal")
+
+[node name="GoldRing" type="MeshInstance3D" parent="Pedestal"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("CylinderMesh_ring")
+
+[node name="CharacterPivot" type="Node3D" parent="."]
+
+[node name="AdventurerModel" parent="CharacterPivot" instance=ExtResource("5_adventurer")]

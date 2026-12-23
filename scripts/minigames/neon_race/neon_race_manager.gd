@@ -53,6 +53,7 @@ func _on_checkpoint_body_entered(body: Node3D, checkpoint_path: NodePath) -> voi
 
 func _on_hazard_body_entered(body: Node3D) -> void:
 	if body == player and not _race_finished:
+		AudioManager.play_sfx("alert")
 		player.global_position = _current_checkpoint
 		player.velocity = Vector3.ZERO
 
@@ -62,7 +63,10 @@ func _on_finish_zone_body_entered(body: Node3D) -> void:
 		return
 
 	_race_finished = true
+	AudioManager.play_sfx("victory")
 	player.can_move = false
+	if player.has_method("play_celebrate"):
+		player.play_celebrate()
 	hud.timer_running = false
 
 	var final_time: float = hud.elapsed_seconds

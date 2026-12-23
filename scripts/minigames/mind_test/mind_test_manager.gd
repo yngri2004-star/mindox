@@ -131,6 +131,7 @@ func _finish_game(won: bool, reason: String) -> void:
 	_set_pads_disabled(true)
 
 	if won:
+		AudioManager.play_sfx("victory")
 		var reward: int = GameState.SCORE_REWARDS["minigame_win"]
 		GameState.total_score += reward
 		GameState.wins += 1
@@ -144,6 +145,7 @@ func _finish_game(won: bool, reason: String) -> void:
 			GameState.total_score,
 		]
 	else:
+		AudioManager.play_sfx("alert")
 		GameState.matches_played += 1
 		GameState.record_match("MIND TEST", false, 0)
 		result_title.text = "PRUEBA FALLIDA"

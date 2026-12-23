@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/customize_menu.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/customization/character_preview_stage.tscn" id="3_stage"]
+
+[node name="CustomizeMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.75, 0.89, 0.98, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="MarginContainer/RootVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
+theme_override_font_sizes/font_size = 26
+text = "PERSONALIZACIÓN DE AVENTURERO"
+
+[node name="BodyHBox" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="CategoriesPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="MarginContainer/RootVBox/BodyHBox/CategoriesPanel"]
+layout_mode = 2
+
+[node name="CategoriesBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/CategoriesPanel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CenterColumn" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="PreviewFrame" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewFrame"]
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewFrame/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(400, 400)
+render_target_update_mode = 4
+
+[node name="CharacterPreviewStage" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewFrame/SubViewportContainer/SubViewport" instance=ExtResource("3_stage")]
+
+[node name="PreviewControlsRow" type="HBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="RotateLeftButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "↺"
+
+[node name="RotateRightButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "↻"
+
+[node name="ZoomOutButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "−"
+
+[node name="ZoomInButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "+"
+
+[node name="AnimIdleButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "Espera"
+
+[node name="AnimWalkButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "Caminar"
+
+[node name="AnimCelebrateButton" type="Button" parent="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow"]
+layout_mode = 2
+text = "Celebrar"
+
+[node name="OptionsPanel" type="PanelContainer" parent="MarginContainer/RootVBox/BodyHBox"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="OptionsVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OptionsTitle" type="Label" parent="MarginContainer/RootVBox/BodyHBox/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
+theme_override_font_sizes/font_size = 18
+text = "OPCIONES"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="MarginContainer/RootVBox/BodyHBox/OptionsPanel/OptionsVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="OptionsBox" type="VBoxContainer" parent="MarginContainer/RootVBox/BodyHBox/OptionsPanel/OptionsVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BottomBar" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StatusLabel" type="Label" parent="MarginContainer/RootVBox/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.54, 0.34, 1)
+
+[node name="ResetButton" type="Button" parent="MarginContainer/RootVBox/BottomBar"]
+layout_mode = 2
+text = "RESTABLECER"
+
+[node name="SaveButton" type="Button" parent="MarginContainer/RootVBox/BottomBar"]
+layout_mode = 2
+text = "GUARDAR"
+
+[node name="BackButton" type="Button" parent="MarginContainer/RootVBox/BottomBar"]
+layout_mode = 2
+text = "VOLVER"
+
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/RotateLeftButton" to="." method="_on_rotate_left_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/RotateRightButton" to="." method="_on_rotate_right_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/ZoomOutButton" to="." method="_on_zoom_out_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/ZoomInButton" to="." method="_on_zoom_in_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/AnimIdleButton" to="." method="_on_anim_idle_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/AnimWalkButton" to="." method="_on_anim_walk_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BodyHBox/CenterColumn/PreviewControlsRow/AnimCelebrateButton" to="." method="_on_anim_celebrate_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BottomBar/ResetButton" to="." method="_on_reset_button_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BottomBar/SaveButton" to="." method="_on_save_button_pressed"]
+[connection signal="pressed" from="MarginContainer/RootVBox/BottomBar/BackButton" to="." method="_on_back_button_pressed"]

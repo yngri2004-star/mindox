@@ -1,0 +1,88 @@
+class_name ShopCatalog
+extends RefCounted
+## Catálogo de Tienda y Desbloqueos de MINDOX organizado por categoría y rareza.
+
+const RARITIES := ["Todas", "Común", "Poco común", "Raro", "Épico", "Legendario"]
+
+const ITEMS := [
+	{
+		"id": "top_jacket",
+		"name": "Chaqueta de Aventura",
+		"category": "Ropa",
+		"rarity": "Poco común",
+		"price": 60,
+		"thumb": "res://assets/thumbnails/clothing/top_1.png",
+		"description": "Chaqueta con solapas doradas para exploradores.",
+		"patch": {"top_style": 1},
+	},
+	{
+		"id": "top_hoodie",
+		"name": "Sudadera con Capucha",
+		"category": "Ropa",
+		"rarity": "Raro",
+		"price": 85,
+		"thumb": "res://assets/thumbnails/clothing/top_2.png",
+		"description": "Prenda cómoda con capucha y bolsillo frontal.",
+		"patch": {"top_style": 2},
+	},
+	{
+		"id": "acc_hat",
+		"name": "Sombrero de Explorador",
+		"category": "Accesorios",
+		"rarity": "Común",
+		"price": 45,
+		"thumb": "res://assets/thumbnails/accessories/acc_2.png",
+		"description": "Sombrero clásico de ala ancha con cinta dorada.",
+		"patch": {"accessory_id": 2},
+	},
+	{
+		"id": "acc_crown",
+		"name": "Corona Dorada",
+		"category": "Accesorios",
+		"rarity": "Legendario",
+		"price": 180,
+		"thumb": "res://assets/thumbnails/accessories/acc_3.png",
+		"description": "Corona ceremonial de los antiguos guardianes.",
+		"patch": {"accessory_id": 3},
+	},
+	{
+		"id": "bp_tech",
+		"name": "Mochila Tecnológica",
+		"category": "Mochilas",
+		"rarity": "Épico",
+		"price": 120,
+		"thumb": "res://assets/thumbnails/backpacks/bp_4.png",
+		"description": "Carcasa reforzada con núcleo luminoso y antena.",
+		"patch": {"backpack_style": 4, "backpack_enabled": true},
+	},
+	{
+		"id": "bp_expedition",
+		"name": "Mochila de Expedición",
+		"category": "Mochilas",
+		"rarity": "Raro",
+		"price": 90,
+		"thumb": "res://assets/thumbnails/backpacks/bp_6.png",
+		"description": "Mochila alta con cantimplora para viajes largos.",
+		"patch": {"backpack_style": 6, "backpack_enabled": true},
+	},
+	{
+		"id": "bp_legend",
+		"name": "Mochila Alada Legendaria",
+		"category": "Mochilas",
+		"rarity": "Legendario",
+		"price": 220,
+		"thumb": "res://assets/thumbnails/backpacks/bp_7.png",
+		"description": "Mochila especial con alas doradas y gema central.",
+		"patch": {"backpack_style": 7, "backpack_enabled": true},
+	},
+	{
+		"id": "hair_silver",
+		"name": "Tinte Plata Mágico",
+		"category": "Cabello",
+		"rarity": "Poco común",
+		"price": 50,
+		"thumb": "res://assets/thumbnails/hair/hair_4.png",
+		"description": "Tinte brillante inspirado en las Islas Celestiales.",
+		"patch": {"hair_color": Color(0.8, 0.85, 0.92, 1.0)},
+	},
+]

@@ -1,0 +1,92 @@
+extends Node3D
+## Caza de Cristales (Crystal Dash):
+## Recolecta cristales mágicos por islas y plataformas móviles antes de que acabe el tiempo.
+
+const RETURN_SCENE := "res://scenes/environments/nexus_arena.tscn"
+
+@onready var hud: CanvasLayer = $GameHud
+@onready var crystals_root: Node3D = $CrystalsRoot
+@onready var moving_plat: AnimatableBody3D = $MovingPlatform
+@onready var player: CharacterBody3D = $Player
+
+var _time_left: float = 60.0
+var _collected: int = 0
+var _time_accum: float = 0.0
+
+
+func _ready() -> void:
+	hud.set_objective("Caza de Cristales · Recoge cristales (60s)")
+	_spawn_crystals()
+
+
+func _spawn_crystals() -> void:
+	var positions := [
+		Vector3(-4.5, 1.2, 3.0), Vector3(4.5, 1.2, 3.0), Vector3(0, 1.2, -3.5),
+		Vector3(-6.0, 2.2, -6.0), Vector3(6.0, 2.2, -6.0), Vector3(0, 2.8, -10.5),
+		Vector3(-3.0, 1.2, 7.5), Vector3(3.0, 1.2, 7.5),
+	]
+	for pos in positions:
+		_create_crystal(pos)
+
+
+func _create_crystal(pos: Vector3) -> void:
+	var area := Area3D.new()
+	area.position = pos
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.0
+	cm.bottom_radius = 0.35
+	cm.height = 0.95
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.16, 0.92, 0.98, 1.0)
+	mat.emission_enabled = true
+	mat.emission = Color(0.14, 0.86, 0.98, 1.0)
+	mat.emission_energy_multiplier = 1.4
+	cm.material = mat
+	mi.mesh = cm
+	area.add_child(mi)
+	var col := CollisionShape3D.new()
+	var sp := SphereShape3D.new()
+	sp.radius = 0.85
+	col.shape = sp
+	area.add_child(col)
+	area.body_entered.connect(func(body: Node3D) -> void:
+		if body is CharacterBody3D and area.visible:
+			area.visible = false
+			_collected += 1
+			MissionManager.session_score += 25
+			GameState.add_rewards(8, 8)
+			hud.set_score(MissionManager.session_score)
+			hud.set_objective("Cristales: %d · Tiempo: %ds" % [_collected, int(_time_left)])
+			await get_tree().create_timer(5.0).timeout
+			if is_instance_valid(area):
+				area.visible = true
+	)
+	crystals_root.add_child(area)
+
+
+func _process(delta: float) -> void:
+	_time_accum += delta
+	if is_instance_valid(moving_plat):
+		moving_plat.position.x = sin(_time_accum * 1.4) * 3.8
+	for c in crystals_root.get_children():
+		if c is Node3D and c.visible:
+			c.rotate_y(delta * 2.2)
+
+	_time_left -= delta
+	if _time_left <= 0.0:
+		set_process(false)
+		hud.set_objective("¡Tiempo! Cristales: %d · Volviendo al Hub..." % _collected)
+		await get_tree().create_timer(1.6).timeout
+		get_tree().change_scene_to_file(RETURN_SCENE)
+
+
+func _on_fall_net_body_entered(body: Node3D) -> void:
+	if body is CharacterBody3D:
+		body.global_position = Vector3(0, 1.2, 8.0)
+		body.velocity = Vector3.ZERO
+
+
+func _on_return_portal_body_entered(body: Node3D) -> void:
+	if body is CharacterBody3D:
+		get_tree().call_deferred("change_scene_to_file", RETURN_SCENE)

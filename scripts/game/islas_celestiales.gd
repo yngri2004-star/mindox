@@ -100,7 +100,10 @@ func _on_temple_relic_body_entered(body: Node3D) -> void:
 
 func _complete_expedition() -> void:
 	_expedition_done = true
+	AudioManager.play_sfx("victory")
 	player.can_move = false
+	if player.has_method("play_celebrate"):
+		player.play_celebrate()
 	hud.timer_running = false
 
 	var win_pts: int = GameState.SCORE_REWARDS["minigame_win"]
