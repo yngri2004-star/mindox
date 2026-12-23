@@ -26,6 +26,8 @@ func _play_sfx(sfx_name: String) -> void:
 
 func _ready() -> void:
 	CelestialArenaBackdrop.attach_to(self)
+	if not NakamaManager.expedition_event_received.is_connected(_on_net_event):
+		NakamaManager.expedition_event_received.connect(_on_net_event)
 	_is_constructor = GameState.profession_id.to_upper() in ["BUILDER", "CONSTRUCTOR"]
 	_is_collector = GameState.profession_id.to_upper() in ["GATHERER", "RECOLECTOR"]
 	_needed = 3 if _is_constructor else 4
@@ -40,9 +42,29 @@ func _ready() -> void:
 	_spawn_materials()
 
 
+func _on_net_event(data: Dictionary) -> void:
+	var ev: String = str(data.get("event", ""))
+	if ev == "bridge_mat":
+		var idx: int = int(str(data.get("id", "-1")))
+		if idx >= 0 and idx < materials_root.get_child_count():
+			var area := materials_root.get_child(idx) as Area3D
+			if area and area.visible:
+				area.visible = false
+				area.set_deferred("monitoring", false)
+				_materials_collected += 1
+				_play_sfx("collect")
+				if _materials_collected >= _needed:
+					_build_bridge()
+				else:
+					hud.set_objective("Materiales: %d/%d para construir el puente" % [_materials_collected, _needed])
+	elif ev == "bridge_built":
+		_build_bridge()
+
+
 func _spawn_materials() -> void:
 	var spots := [Vector3(-4.5, 0.8, 3.0), Vector3(4.5, 0.8, 3.0), Vector3(-5.0, 0.8, -1.5), Vector3(5.0, 0.8, -1.5)]
-	for pos in spots:
+	for i in spots.size():
+		var pos: Vector3 = spots[i]
 		var area := Area3D.new()
 		area.position = pos
 		var mi := MeshInstance3D.new()
@@ -61,6 +83,7 @@ func _spawn_materials() -> void:
 		sp.radius = 0.95
 		col.shape = sp
 		area.add_child(col)
+		var mat_idx := i
 		area.body_entered.connect(func(body: Node3D) -> void:
 			if body is CharacterBody3D and area.visible:
 				area.visible = false
@@ -73,8 +96,10 @@ func _spawn_materials() -> void:
 				GameState.add_rewards(6, coin_gain)
 				_play_sfx("collect")
 				hud.set_score(MissionManager.session_score)
+				NakamaManager.send_expedition_event("bridge_mat", str(mat_idx))
 				if _materials_collected >= _needed:
 					_build_bridge()
+					NakamaManager.send_expedition_event("bridge_built", "main")
 				else:
 					hud.set_objective("Materiales: %d/%d para construir el puente" % [_materials_collected, _needed])
 		)

@@ -17,6 +17,8 @@ var _last_shown_sec: int = -1
 
 func _ready() -> void:
 	CelestialArenaBackdrop.attach_to(self)
+	if not NakamaManager.expedition_event_received.is_connected(_on_net_event):
+		NakamaManager.expedition_event_received.connect(_on_net_event)
 	hud.set_objective("Caza de Cristales · Recoge cristales (60s)")
 	_spawn_crystals()
 
@@ -27,8 +29,27 @@ func _spawn_crystals() -> void:
 		Vector3(-6.0, 2.2, -6.0), Vector3(6.0, 2.2, -6.0), Vector3(0, 2.8, -10.5),
 		Vector3(-3.0, 1.2, 7.5), Vector3(3.0, 1.2, 7.5),
 	]
-	for pos in positions:
-		_create_crystal(pos)
+	for i in positions.size():
+		_create_crystal(positions[i], i)
+
+
+func _on_net_event(data: Dictionary) -> void:
+	if str(data.get("event", "")) != "dash_crys":
+		return
+	var idx: int = int(str(data.get("id", "-1")))
+	if idx >= 0 and idx < crystals_root.get_child_count():
+		var area := crystals_root.get_child(idx) as Area3D
+		if area and area.visible:
+			_hide_and_respawn_crystal(area)
+
+
+func _hide_and_respawn_crystal(area: Area3D) -> void:
+	area.visible = false
+	area.set_deferred("monitoring", false)
+	await get_tree().create_timer(5.0).timeout
+	if is_instance_valid(area) and is_inside_tree():
+		area.visible = true
+		area.set_deferred("monitoring", true)
 
 
 func _play_sfx(sfx_name: String) -> void:
@@ -37,8 +58,9 @@ func _play_sfx(sfx_name: String) -> void:
 		am.play_sfx(sfx_name)
 
 
-func _create_crystal(pos: Vector3) -> void:
+func _create_crystal(pos: Vector3, idx: int) -> void:
 	var area := Area3D.new()
+	area.name = "Crystal_%d" % idx
 	area.position = pos
 	var mi := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
@@ -60,8 +82,6 @@ func _create_crystal(pos: Vector3) -> void:
 	area.add_child(col)
 	area.body_entered.connect(func(body: Node3D) -> void:
 		if body is CharacterBody3D and area.visible:
-			area.visible = false
-			area.set_deferred("monitoring", false)
 			_collected += 1
 			var bonus: int = 10 if GameState.profession_id.to_upper() == "RECOLECTOR" else 0
 			MissionManager.session_score += 25 + bonus
@@ -70,10 +90,8 @@ func _create_crystal(pos: Vector3) -> void:
 			_play_sfx("collect")
 			hud.set_score(MissionManager.session_score)
 			hud.set_objective("Cristales: %d · Tiempo: %ds" % [_collected, ceili(_time_left)])
-			await get_tree().create_timer(5.0).timeout
-			if is_instance_valid(area) and is_inside_tree():
-				area.visible = true
-				area.set_deferred("monitoring", true)
+			NakamaManager.send_expedition_event("dash_crys", str(idx))
+			await _hide_and_respawn_crystal(area)
 	)
 	crystals_root.add_child(area)
 

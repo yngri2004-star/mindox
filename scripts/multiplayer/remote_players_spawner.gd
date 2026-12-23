@@ -2,7 +2,9 @@ extends Node3D
 ## Sincroniza la posición del jugador local con Nakama y muestra a los demás jugadores de la sala.
 
 const REMOTE_PLAYER_SCENE := preload("res://scenes/player/remote_player.tscn")
-const SEND_INTERVAL := 0.05 # 20 actualizaciones por segundo.
+const SEND_INTERVAL := 0.08 # ~12.5 Hz (suave con lerp, ligero para Android y Render Free).
+const POS_EPSILON := 0.02
+const ROT_EPSILON := 0.02
 
 const SPECIES_SCENES := {
 	"human_male": "res://assets/characters/humans/human_male.glb",
@@ -25,6 +27,8 @@ var _target_positions: Dictionary = {} # user_id -> Vector3
 var _target_rotations: Dictionary = {} # user_id -> float
 var _applied_appearance_hash: Dictionary = {} # user_id -> int
 var _send_timer: float = 0.0
+var _last_sent_pos: Vector3 = Vector3(99999, 99999, 99999)
+var _last_sent_rot: float = 99999.0
 
 
 func _ready() -> void:
@@ -45,9 +49,14 @@ func _process(delta: float) -> void:
 	_send_timer += delta
 	if _send_timer >= SEND_INTERVAL:
 		_send_timer = 0.0
+		var pos: Vector3 = _local_player.global_position
 		var visuals := _local_player.get_node_or_null("Visuals") as Node3D
 		var rot_y: float = visuals.rotation.y if visuals else 0.0
-		NakamaManager.send_player_transform(_local_player.global_position, rot_y)
+		# Solo envía paquete si el jugador se movió o giró (ahorra tráfico en Render Free / móvil).
+		if pos.distance_to(_last_sent_pos) > POS_EPSILON or absf(angle_difference(rot_y, _last_sent_rot)) > ROT_EPSILON:
+			_last_sent_pos = pos
+			_last_sent_rot = rot_y
+			NakamaManager.send_player_transform(pos, rot_y)
 
 	for user_id in _remote_nodes:
 		var node: Node3D = _remote_nodes[user_id]

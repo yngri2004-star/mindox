@@ -1,0 +1,4 @@
+{$MINDOX_DOMAIN} {
+    # API HTTP + WebSocket de Nakama para Godot (Windows y Android)
+    reverse_proxy nakama:7350
+}

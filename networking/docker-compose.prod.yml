@@ -1,0 +1,61 @@
+services:
+  postgres:
+    container_name: mindox_postgres
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=nakama
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - mindox_pg_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "nakama"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  nakama:
+    container_name: mindox_nakama
+    image: heroiclabs/nakama:3.22.0
+    entrypoint:
+      - "/bin/sh"
+      - "-ecx"
+      - >
+        /nakama/nakama migrate up --database.address postgres:${POSTGRES_PASSWORD}@postgres:5432/nakama &&
+        exec /nakama/nakama
+        --name mindox-node
+        --database.address postgres:${POSTGRES_PASSWORD}@postgres:5432/nakama
+        --socket.server_key ${NAKAMA_SERVER_KEY}
+        --console.username ${NAKAMA_CONSOLE_USER}
+        --console.password ${NAKAMA_CONSOLE_PASS}
+        --logger.level INFO
+        --session.token_expiry_sec 7200
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "7350"
+      - "7351"
+
+  caddy:
+    container_name: mindox_caddy
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - nakama
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - MINDOX_DOMAIN=${MINDOX_DOMAIN}
+
+volumes:
+  mindox_pg_data:
+  caddy_data:
+  caddy_config:

@@ -306,9 +306,10 @@ func _spawn_new_game_portals() -> void:
 		col.shape = bs
 		area.add_child(col)
 		var target_scene: String = str(info["scene"])
+		var target_title: String = str(info["name"])
 		area.body_entered.connect(func(body: Node3D) -> void:
 			if body is CharacterBody3D:
-				get_tree().call_deferred("change_scene_to_file", target_scene)
+				_enter_portal(target_scene, target_title)
 		)
 		pnode.add_child(area)
 
@@ -369,16 +370,23 @@ func _on_fall_safety_net_body_entered(body: Node3D) -> void:
 		body.velocity = Vector3.ZERO
 
 
+func _enter_portal(scene_path: String, title: String) -> void:
+	if NakamaManager.current_match_id.is_empty():
+		get_tree().call_deferred("change_scene_to_file", scene_path)
+	else:
+		NakamaManager.propose_minigame(scene_path, title)
+
+
 func _on_neon_race_portal_body_entered(body: Node3D) -> void:
 	if body is CharacterBody3D:
-		get_tree().call_deferred("change_scene_to_file", "res://scenes/minigames/neon_race/neon_race.tscn")
+		_enter_portal("res://scenes/minigames/neon_race/neon_race.tscn", "CARRERA FANTÁSTICA")
 
 
 func _on_mind_test_portal_body_entered(body: Node3D) -> void:
 	if body is CharacterBody3D:
-		get_tree().call_deferred("change_scene_to_file", "res://scenes/minigames/mind_test/mind_test.tscn")
+		_enter_portal("res://scenes/minigames/mind_test/mind_test.tscn", "PRUEBA MENTAL")
 
 
 func _on_core_hack_portal_body_entered(body: Node3D) -> void:
 	if body is CharacterBody3D:
-		get_tree().call_deferred("change_scene_to_file", "res://scenes/minigames/core_hack/core_hack.tscn")
+		_enter_portal("res://scenes/minigames/core_hack/core_hack.tscn", "CIRCUITOS ANTIGUOS")

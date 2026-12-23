@@ -13,9 +13,14 @@ signal match_started(scene_path: String)
 signal player_state_received(user_id: String, state: Dictionary)
 signal matchmaking_status(searching: bool, message: String)
 signal expedition_event_received(event_data: Dictionary)
+signal chat_message_received(sender_name: String, message: String)
+signal minigame_vote_received(scene_path: String, title: String, proposer: String)
 
-const DEFAULT_SERVER_KEY := "defaultkey"
+const DEFAULT_SERVER_KEY := "7e5a8b3593f2ccdf118add041184228f"
 const DEFAULT_PORT := 7350
+const MAX_CHAT_HISTORY := 30
+const MAX_CHAT_LENGTH := 140
+const CHAT_COOLDOWN_SEC := 0.8
 
 const OP_PLAYER_TRANSFORM := 1
 const OP_TEAM_ASSIGN := 2
@@ -23,8 +28,10 @@ const OP_START_MATCH := 3
 const OP_PLAYER_META := 4
 const OP_EXPEDITION_EVENT := 5
 const OP_PLAYER_APPEARANCE := 6
+const OP_CHAT_MESSAGE := 7
+const OP_MINIGAME_VOTE := 8
 
-var server_host: String = "127.0.0.1"
+var server_host: String = "https://mindox-nakama.onrender.com"
 var client: NakamaClient = null
 var session: NakamaSession = null
 var socket: NakamaSocket = null
@@ -33,7 +40,35 @@ var current_match_id: String = ""
 var players_in_match: Dictionary = {} # user_id -> { "username": String, "team": int, "ready": bool, "role": String }
 var my_team: int = 0
 var my_ready: bool = false
+var chat_history: Array[Dictionary] = [] # Efímero en RAM: se borra al salir o desconectar.
 var _matchmaker_ticket: String = ""
+var _last_chat_sent_msec: int = 0
+var _warmup_started: bool = false
+
+
+## Despierta el servidor en segundo plano (útil en Render Free).
+func warmup_server() -> void:
+	if _warmup_started:
+		return
+	_warmup_started = true
+	var url: String = server_host.strip_edges().trim_suffix("/")
+	if not url.begins_with("http://") and not url.begins_with("https://"):
+		return
+	var req := HTTPRequest.new()
+	req.timeout = 60.0
+	add_child(req)
+	req.request_completed.connect(func(_r: int, _c: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
+		if is_instance_valid(req):
+			req.queue_free()
+	)
+	req.request(url + "/healthcheck")
+
+
+## Autenticación por usuario y contraseña (sin pedir correo en la UI).
+func authenticate_username(username: String, password: String, create_account: bool) -> void:
+	var clean_user: String = username.strip_edges()
+	var internal_email: String = "%s@mindox.game" % clean_user.to_lower()
+	await authenticate_email(internal_email, password, clean_user, create_account)
 
 
 func _ensure_client() -> void:
@@ -60,8 +95,13 @@ func authenticate_email(email: String, password: String, username: String, creat
 	var result: NakamaSession = await client.authenticate_email_async(email, password, username, create_account)
 	if result.is_exception():
 		var msg: String = result.get_exception().message
-		if msg.is_empty():
-			msg = "No se pudo conectar al servidor Nakama (%s:%d)." % [server_host, DEFAULT_PORT]
+		var low: String = msg.to_lower()
+		if create_account and (low.contains("already") or low.contains("exists") or low.contains("duplicate") or low.contains("in use")):
+			msg = "Ese usuario ya existe. Elige otro nombre o inicia sesión."
+		elif not create_account and (low.contains("invalid") or low.contains("not found") or low.contains("credential")):
+			msg = "Usuario o contraseña incorrectos."
+		elif msg.is_empty():
+			msg = "No se pudo conectar al servidor. Intenta de nuevo en unos segundos."
 		auth_failed.emit(msg)
 		return
 
@@ -113,6 +153,7 @@ func _on_socket_connected() -> void:
 func _on_socket_closed() -> void:
 	current_match_id = ""
 	players_in_match.clear()
+	chat_history.clear()
 	socket_closed.emit()
 
 
@@ -152,6 +193,7 @@ func leave_room() -> void:
 		await socket.leave_match_async(current_match_id)
 	current_match_id = ""
 	players_in_match.clear()
+	chat_history.clear()
 	players_updated.emit(players_in_match)
 
 
@@ -324,6 +366,46 @@ func send_expedition_event(event_name: String, item_id: String) -> void:
 	socket.send_match_state_async(current_match_id, OP_EXPEDITION_EVENT, payload)
 
 
+## Chat en tiempo real efímero: Nakama solo reenvía el paquete (0 bytes guardados en BD).
+func send_chat_message(raw_text: String) -> bool:
+	if socket == null or current_match_id.is_empty():
+		return false
+	var cleaned: String = raw_text.strip_edges().substr(0, MAX_CHAT_LENGTH)
+	if cleaned.is_empty():
+		return false
+	var now_msec: int = Time.get_ticks_msec()
+	if now_msec - _last_chat_sent_msec < int(CHAT_COOLDOWN_SEC * 1000.0):
+		return false
+	_last_chat_sent_msec = now_msec
+
+	var sender_name: String = session.username if (session != null and not session.username.is_empty()) else GameState.player_name
+	var payload := JSON.stringify({"name": sender_name, "msg": cleaned})
+	socket.send_match_state_async(current_match_id, OP_CHAT_MESSAGE, payload)
+	_append_chat_message(sender_name, cleaned)
+	return true
+
+
+func _append_chat_message(sender_name: String, msg: String) -> void:
+	chat_history.append({"name": sender_name, "msg": msg})
+	if chat_history.size() > MAX_CHAT_HISTORY:
+		chat_history.remove_at(0)
+	chat_message_received.emit(sender_name, msg)
+
+
+## Propone un minijuego a todos los jugadores en la misma isla.
+func propose_minigame(scene_path: String, title: String) -> void:
+	if socket == null or current_match_id.is_empty():
+		return
+	var proposer: String = session.username if (session != null and not session.username.is_empty()) else GameState.player_name
+	var payload := JSON.stringify({
+		"scene": scene_path,
+		"title": title,
+		"by": proposer,
+	})
+	socket.send_match_state_async(current_match_id, OP_MINIGAME_VOTE, payload)
+	minigame_vote_received.emit(scene_path, title, proposer)
+
+
 func _on_match_presence(presence_event) -> void:
 	for joined in presence_event.joins:
 		if not players_in_match.has(joined.user_id):
@@ -373,3 +455,15 @@ func _on_match_state(state_event) -> void:
 			if players_in_match.has(sender_id):
 				players_in_match[sender_id]["appearance"] = data
 				players_updated.emit(players_in_match)
+		OP_CHAT_MESSAGE:
+			var cname: String = str(data.get("name", "Aventurero"))
+			var cmsg: String = str(data.get("msg", "")).substr(0, MAX_CHAT_LENGTH)
+			if not cmsg.is_empty():
+				_append_chat_message(cname, cmsg)
+		OP_MINIGAME_VOTE:
+			if data.has("scene"):
+				minigame_vote_received.emit(
+					str(data["scene"]),
+					str(data.get("title", "Minijuego")),
+					str(data.get("by", "Equipo"))
+				)
