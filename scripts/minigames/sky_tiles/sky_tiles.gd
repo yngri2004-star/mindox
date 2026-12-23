@@ -16,6 +16,7 @@ var _alive: bool = true
 
 
 func _ready() -> void:
+	CelestialArenaBackdrop.attach_to(self)
 	hud.set_objective("Baldosas Celestiales · Ronda 1")
 	_build_grid()
 
@@ -69,26 +70,61 @@ func _on_tile_stepped(body: Node3D, tile: StaticBody3D, mat: StandardMaterial3D)
 	tw.tween_callback(tile.queue_free)
 
 
+func _play_sfx(sfx_name: String) -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_sfx"):
+		am.play_sfx(sfx_name)
+
+
 func _process(delta: float) -> void:
 	if not _alive:
 		return
 	_round_timer -= delta
 	if _round_timer <= 0.0:
 		_round_num += 1
-		_round_timer = 12.0
+		_round_timer = maxf(7.0, 12.5 - float(_round_num) * 0.5)
 		MissionManager.session_score += 50
 		GameState.add_rewards(15, 15)
+		_play_sfx("collect")
 		hud.set_score(MissionManager.session_score)
 		hud.set_objective("¡Ronda %d! (+15 monedas)" % _round_num)
 		_build_grid()
+	else:
+		hud.set_objective("Baldosas Celestiales · Ronda %d (%ds)" % [_round_num, ceili(_round_timer)])
+
+
+func _show_fall_banner(text: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	var bg := ColorRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.05, 0.10, 0.22, 0.0)
+	layer.add_child(bg)
+	var lbl := Label.new()
+	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.text = text
+	lbl.add_theme_font_size_override("font_size", 42)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.06, 0.08, 0.16, 1.0))
+	lbl.add_theme_constant_override("outline_size", 10)
+	layer.add_child(lbl)
+	add_child(layer)
+	var tw := create_tween()
+	tw.tween_property(bg, "color:a", 0.58, 0.55)
 
 
 func _on_fall_net_body_entered(body: Node3D) -> void:
-	if body is CharacterBody3D:
+	if body is CharacterBody3D and _alive:
 		_alive = false
-		hud.set_objective("¡Fin del desafío! Volviendo al Hub...")
-		await get_tree().create_timer(1.5).timeout
-		get_tree().change_scene_to_file(RETURN_SCENE)
+		_play_sfx("alert")
+		if body.has_method("play_void_fall_anim"):
+			body.play_void_fall_anim()
+		hud.set_objective("¡Fin en Ronda %d! Volviendo a jugar..." % _round_num)
+		_show_fall_banner("¡CAÍSTE!\nVolviendo a jugar...")
+		await get_tree().create_timer(1.35).timeout
+		get_tree().reload_current_scene()
 
 
 func _on_return_portal_body_entered(body: Node3D) -> void:

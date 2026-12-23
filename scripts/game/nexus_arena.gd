@@ -18,9 +18,181 @@ var _portal_crystals: Array[Node3D] = []
 
 func _ready() -> void:
 	_spawn_bridge_colliders()
+	_spawn_circular_boundary()
 	_upgrade_existing_portals()
 	_spawn_new_game_portals()
 	_upgrade_interactive_terminals()
+	_spawn_organic_details()
+	_spawn_decor_colliders()
+
+
+func _spawn_decor_colliders() -> void:
+	# Genera colisiones sólidas usando el centro real del AABB en mundo
+	# (funciona aunque export_apply=True haya horneado posiciones en vértices).
+	var decor := get_node_or_null("HubWorldDecor")
+	if decor == null:
+		return
+	var col_root := StaticBody3D.new()
+	col_root.name = "HubDecorColliders"
+	add_child(col_root)
+
+	var counts := {"trunks": 0, "lanterns": 0, "crystals": 0}
+	_add_decor_colliders_recursive(decor, col_root, counts)
+	print("HUB_DECOR_COLLIDERS: trunks=%d lanterns=%d crystals=%d" % [counts["trunks"], counts["lanterns"], counts["crystals"]])
+
+
+func _add_decor_colliders_recursive(node: Node, col_root: StaticBody3D, counts: Dictionary) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh and mi.mesh.get_surface_count() > 0:
+			var mat := mi.mesh.surface_get_material(0)
+			var mname := mat.resource_name if mat else ""
+			var aabb := mi.get_aabb()
+			var gpos := mi.global_transform * aabb.get_center()
+			var horiz_r := Vector2(gpos.x, gpos.z).length()
+			if mname.contains("Trunk"):
+				var col := CollisionShape3D.new()
+				var cs := CylinderShape3D.new()
+				cs.radius = maxf(aabb.size.x, aabb.size.z) * 0.55
+				cs.height = maxf(aabb.size.y, 2.8)
+				col.shape = cs
+				col.position = Vector3(gpos.x, cs.height * 0.5, gpos.z)
+				col_root.add_child(col)
+				counts["trunks"] += 1
+			elif mname.contains("Lantern"):
+				var col := CollisionShape3D.new()
+				var cs := CylinderShape3D.new()
+				cs.radius = 0.28
+				cs.height = 2.2
+				col.shape = cs
+				col.position = Vector3(gpos.x, 1.1, gpos.z)
+				col_root.add_child(col)
+				counts["lanterns"] += 1
+			elif mname.contains("Crys") and horiz_r > 3.0 and horiz_r < 21.5:
+				var col := CollisionShape3D.new()
+				var cs := CylinderShape3D.new()
+				cs.radius = 0.36
+				cs.height = 1.6
+				col.shape = cs
+				col.position = Vector3(gpos.x, 0.8, gpos.z)
+				col_root.add_child(col)
+				counts["crystals"] += 1
+	for child in node.get_children():
+		_add_decor_colliders_recursive(child, col_root, counts)
+
+
+func _spawn_circular_boundary() -> void:
+	# Barrera invisible circular justo por dentro de los postes del borde (r = 22.6)
+	# para impedir caminar por las esquinas fuera de la isla flotante.
+	var ring_body := StaticBody3D.new()
+	ring_body.name = "CircularIslandBoundary"
+	add_child(ring_body)
+
+	var segs := 24
+	var radius := 21.8
+	var seg_width := (TAU * radius / float(segs)) + 0.6
+	for i in segs:
+		var ang := (float(i) / float(segs)) * TAU
+		var col := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(0.6, 6.0, seg_width)
+		col.shape = bs
+		col.position = Vector3(cos(ang) * radius, 3.0, sin(ang) * radius)
+		col.rotation.y = -ang
+		ring_body.add_child(col)
+
+
+func _spawn_organic_details() -> void:
+	# Rocas con musgo y arbustos bajos en el perímetro (fuera del corredor de cámara y portales)
+	var decor_root := Node3D.new()
+	decor_root.name = "OrganicDetails"
+	add_child(decor_root)
+
+	var mat_rock := StandardMaterial3D.new()
+	mat_rock.albedo_color = Color(0.36, 0.39, 0.44)
+	mat_rock.roughness = 0.88
+	var mat_moss := StandardMaterial3D.new()
+	mat_moss.albedo_color = Color(0.18, 0.48, 0.25)
+	mat_moss.roughness = 0.90
+	var mat_bush := StandardMaterial3D.new()
+	mat_bush.albedo_color = Color(0.14, 0.52, 0.29)
+	mat_bush.roughness = 0.82
+
+	var rock_spots := [
+		Vector3(-20.2, 0.2, -3.5),
+		Vector3(-19.8, 0.2, 5.2),
+		Vector3(20.0, 0.2, -3.2),
+		Vector3(19.6, 0.2, 5.0),
+		Vector3(-9.5, 0.2, -19.2),
+		Vector3(15.2, 0.2, -17.0),
+	]
+	for i in rock_spots.size():
+		var pos: Vector3 = rock_spots[i]
+		var rock := MeshInstance3D.new()
+		var rm := SphereMesh.new()
+		rm.radius = 0.72 + float(i % 2) * 0.22
+		rm.height = 0.85
+		rm.radial_segments = 7
+		rm.rings = 4
+		rm.material = mat_rock
+		rock.mesh = rm
+		rock.position = pos
+		rock.scale = Vector3(1.15, 0.68, 0.95)
+		decor_root.add_child(rock)
+
+		var moss := MeshInstance3D.new()
+		var mm := SphereMesh.new()
+		mm.radius = 0.52
+		mm.height = 0.35
+		mm.radial_segments = 7
+		mm.rings = 3
+		mm.material = mat_moss
+		moss.mesh = mm
+		moss.position = pos + Vector3(0.08, 0.26, -0.05)
+		decor_root.add_child(moss)
+
+		var rock_body := StaticBody3D.new()
+		rock_body.position = pos
+		var rock_col := CollisionShape3D.new()
+		var rock_shape := CylinderShape3D.new()
+		rock_shape.radius = rm.radius * 1.05
+		rock_shape.height = 1.1
+		rock_col.shape = rock_shape
+		rock_col.position = Vector3(0, 0.35, 0)
+		rock_body.add_child(rock_col)
+		decor_root.add_child(rock_body)
+
+	var bush_spots := [
+		Vector3(-11.2, 0.32, 3.8),
+		Vector3(11.4, 0.32, 3.6),
+		Vector3(-11.4, 0.32, -3.8),
+		Vector3(11.2, 0.32, -3.6),
+		Vector3(-16.8, 0.35, -7.8),
+		Vector3(16.8, 0.35, -7.5),
+		Vector3(-5.8, 0.35, -16.2),
+		Vector3(4.8, 0.35, -18.5),
+	]
+	for bpos in bush_spots:
+		var bush := MeshInstance3D.new()
+		var bm := SphereMesh.new()
+		bm.radius = 0.62
+		bm.height = 0.88
+		bm.radial_segments = 8
+		bm.rings = 4
+		bm.material = mat_bush
+		bush.mesh = bm
+		bush.position = bpos
+		bush.scale = Vector3(1.2, 0.78, 1.1)
+		decor_root.add_child(bush)
+
+		var bush_body := StaticBody3D.new()
+		bush_body.position = bpos
+		var bush_col := CollisionShape3D.new()
+		var bush_shape := SphereShape3D.new()
+		bush_shape.radius = 0.65
+		bush_col.shape = bush_shape
+		bush_body.add_child(bush_col)
+		decor_root.add_child(bush_body)
 
 
 func _upgrade_interactive_terminals() -> void:
@@ -50,6 +222,16 @@ func _upgrade_interactive_terminals() -> void:
 		ped.mesh = pm
 		ped.position = Vector3(0, -0.32, 0)
 		child.add_child(ped)
+
+		var ped_body := StaticBody3D.new()
+		var ped_col := CollisionShape3D.new()
+		var ped_shape := CylinderShape3D.new()
+		ped_shape.radius = 0.56
+		ped_shape.height = 1.6
+		ped_col.shape = ped_shape
+		ped_col.position = Vector3(0, 0.1, 0)
+		ped_body.add_child(ped_col)
+		child.add_child(ped_body)
 
 		var col_crys: Color = colors.get(child.name, Color(0.24, 0.86, 0.98))
 		var crys := MeshInstance3D.new()
@@ -115,6 +297,16 @@ func _spawn_new_game_portals() -> void:
 		pnode.rotation.y = float(info["rot_y"])
 		root_portals.add_child(pnode)
 		_decorate_portal(pnode, info["name"], info["color"])
+
+		for side_x in [-2.2, 2.2]:
+			var pcol_body := StaticBody3D.new()
+			pcol_body.position = Vector3(side_x, 2.1, 0.0)
+			var pcol := CollisionShape3D.new()
+			var pbs := BoxShape3D.new()
+			pbs.size = Vector3(0.85, 4.2, 0.85)
+			pcol.shape = pbs
+			pcol_body.add_child(pcol)
+			pnode.add_child(pcol_body)
 
 		var area := Area3D.new()
 		area.position = Vector3(0, 2.0, 0)

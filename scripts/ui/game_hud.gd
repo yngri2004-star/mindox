@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var objective_label: Label = $MarginContainer/VBox/TopPanel/TopBar/ObjectiveLabel
 @onready var mission_label: Label = $MarginContainer/VBox/MissionPill/MissionLabel
 @onready var pause_overlay: Control = $PauseOverlay
+@onready var touch_controls: Node = get_node_or_null("TouchControls")
 @onready var hub_button: Button = $PauseOverlay/CenterContainer/PauseCard/VBox/HubButton
 @onready var mute_button: Button = $PauseOverlay/CenterContainer/PauseCard/VBox/MuteButton
 @onready var music_slider: HSlider = $PauseOverlay/CenterContainer/PauseCard/VBox/MusicRow/MusicSlider
@@ -90,12 +91,16 @@ func _on_menu_button_pressed() -> void:
 func _open_pause() -> void:
 	_sync_pause_audio_ui()
 	pause_overlay.visible = true
+	if touch_controls and touch_controls is CanvasItem:
+		(touch_controls as CanvasItem).visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 
 
 func _close_pause() -> void:
 	pause_overlay.visible = false
+	if touch_controls and touch_controls is CanvasItem:
+		(touch_controls as CanvasItem).visible = true
 	get_tree().paused = false
 
 

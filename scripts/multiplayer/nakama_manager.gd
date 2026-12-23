@@ -22,6 +22,7 @@ const OP_TEAM_ASSIGN := 2
 const OP_START_MATCH := 3
 const OP_PLAYER_META := 4
 const OP_EXPEDITION_EVENT := 5
+const OP_PLAYER_APPEARANCE := 6
 
 var server_host: String = "127.0.0.1"
 var client: NakamaClient = null
@@ -181,6 +182,7 @@ func _enter_match(match_obj) -> void:
 	players_updated.emit(players_in_match)
 	_broadcast_team_state()
 	_broadcast_player_meta()
+	broadcast_appearance()
 
 
 func start_matchmaking() -> void:
@@ -251,6 +253,46 @@ func _broadcast_player_meta() -> void:
 	await socket.send_match_state_async(current_match_id, OP_PLAYER_META, payload)
 
 
+func broadcast_appearance() -> void:
+	if socket == null or current_match_id.is_empty():
+		return
+	var compact := _build_compact_appearance()
+	if session != null and players_in_match.has(session.user_id):
+		players_in_match[session.user_id]["appearance"] = compact
+	var payload := JSON.stringify(compact)
+	socket.send_match_state_async(current_match_id, OP_PLAYER_APPEARANCE, payload)
+
+
+func _build_compact_appearance() -> Dictionary:
+	return {
+		"species_id": GameState.species_id,
+		"body_type": GameState.body_type,
+		"body_build": GameState.body_build,
+		"skin_color": GameState.skin_color.to_html(false),
+		"hair_style": GameState.hair_style,
+		"hair_color": GameState.hair_color.to_html(false),
+		"expression": GameState.expression,
+		"top_style": GameState.top_style,
+		"suit_color": GameState.suit_color.to_html(false),
+		"pants_style": GameState.pants_style,
+		"pants_color": GameState.pants_color.to_html(false),
+		"boots_style": GameState.boots_style,
+		"boots_color": GameState.boots_color.to_html(false),
+		"backpack_enabled": GameState.backpack_enabled,
+		"backpack_style": GameState.backpack_style,
+		"backpack_color": GameState.backpack_color.to_html(false),
+		"accessory_id": GameState.accessory_id,
+		"face_acc_id": GameState.face_acc_id,
+		"neck_id": GameState.neck_id,
+		"hands_id": GameState.hands_id,
+		"waist_id": GameState.waist_id,
+		"back_extra_id": GameState.back_extra_id,
+		"pet_id": GameState.pet_id,
+		"visor_color": GameState.visor_color.to_html(false),
+		"profession_id": GameState.profession_id,
+	}
+
+
 func start_online_match(scene_path: String) -> void:
 	if socket == null or current_match_id.is_empty():
 		return
@@ -291,6 +333,7 @@ func _on_match_presence(presence_event) -> void:
 	players_updated.emit(players_in_match)
 	_broadcast_team_state()
 	_broadcast_player_meta()
+	broadcast_appearance()
 
 
 func _on_match_state(state_event) -> void:
@@ -318,3 +361,7 @@ func _on_match_state(state_event) -> void:
 			player_state_received.emit(sender_id, data)
 		OP_EXPEDITION_EVENT:
 			expedition_event_received.emit(data)
+		OP_PLAYER_APPEARANCE:
+			if players_in_match.has(sender_id):
+				players_in_match[sender_id]["appearance"] = data
+				players_updated.emit(players_in_match)

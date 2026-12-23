@@ -194,15 +194,23 @@ static func apply_to_model(model_root: Node, data: Dictionary) -> void:
 		(model_root as Node3D).scale = Vector3(build_xz, 1.0, build_xz)
 
 	var effective_skin: Color = skin_color
-	if species_id == "fox" and skin_color.r > 0.88 and skin_color.g > 0.60 and skin_color.b > 0.50:
-		effective_skin = Color(0.86, 0.39, 0.14, 1.0)
+	var is_animal: bool = species_id in ["fox", "wolf", "cat", "rabbit"]
+	if is_animal and skin_color.r > 0.88 and skin_color.g > 0.60 and skin_color.b > 0.50:
+		if species_id == "fox":
+			effective_skin = Color(0.86, 0.39, 0.14, 1.0)
+		elif species_id == "wolf":
+			effective_skin = Color(0.36, 0.42, 0.50, 1.0)
+		elif species_id == "cat":
+			effective_skin = Color(0.78, 0.54, 0.32, 1.0)
+		elif species_id == "rabbit":
+			effective_skin = Color(0.83, 0.81, 0.78, 1.0)
 
 	var mats := {
 		"Mat_Top": _make_std_mat(top_color, 0.6),
 		"Mat_Suit": _make_std_mat(top_color, 0.6),
 		"Mat_Pants": _make_std_mat(pants_color, 0.72),
 		"Mat_Boots": _make_std_mat(boots_color, 0.7),
-		"Mat_Skin": _make_std_mat(effective_skin, 0.75 if species_id == "fox" else 0.68),
+		"Mat_Skin": _make_std_mat(effective_skin, 0.75 if is_animal else 0.68),
 		"Mat_Hair": _make_std_mat(hair_color, 0.75),
 		"Mat_Backpack": _make_std_mat(bp_color, 0.78),
 		"Mat_Gold": _make_accent_mat(accent_color),
@@ -254,7 +262,7 @@ static func _sync_all_attachments(
 	if skel == null:
 		return
 
-	var is_human: bool = (species_id != "fox")
+	var is_human: bool = not (species_id in ["fox", "wolf", "cat", "rabbit"])
 	var expr_id: int = clampi(expression, 0, 5)
 	var bp_pos := Vector3(0.0, 0.19, -0.122)
 	if not is_human:
@@ -338,21 +346,33 @@ static func _sync_bone_attachment(
 	attach.add_child(inst)
 
 
+static var _std_mat_cache: Dictionary = {}
+static var _accent_mat_cache: Dictionary = {}
+
+
 static func _make_std_mat(col: Color, rough: float) -> StandardMaterial3D:
+	var key := "%s_%.2f" % [col.to_html(false), minf(rough, 0.56)]
+	if _std_mat_cache.has(key):
+		return _std_mat_cache[key]
 	var m := StandardMaterial3D.new()
 	var vivid := col
 	vivid.s = minf(1.0, vivid.s * 1.18)
 	m.albedo_color = vivid
 	m.roughness = minf(rough, 0.56)
+	_std_mat_cache[key] = m
 	return m
 
 
 static func _make_accent_mat(col: Color) -> StandardMaterial3D:
+	var key := col.to_html(false)
+	if _accent_mat_cache.has(key):
+		return _accent_mat_cache[key]
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col
 	m.emission_enabled = true
 	m.emission = col
 	m.emission_energy_multiplier = 0.45
+	_accent_mat_cache[key] = m
 	return m
 
 
@@ -363,7 +383,7 @@ static func _apply_recursive(node: Node, mats: Dictionary, cfg: Dictionary) -> v
 		if n == "Hair_Base" or n == "Hair_Short_Cap" or n.begins_with("Hair_Lock"):
 			mi.visible = false
 		elif BASE_FACE_MESHES.has(n):
-			mi.visible = str(cfg.get("species_id", "human")) == "fox"
+			mi.visible = str(cfg.get("species_id", "human")) in ["fox", "wolf", "cat", "rabbit"]
 		elif BASE_BOOT_MESHES.has(n):
 			mi.visible = int(cfg["boots_style"]) == 0
 		elif cfg["all_hair"].has(n):

@@ -26,6 +26,9 @@ var _boost_time_left: float = 0.0
 var _nearby_interactable: Node = null
 var _anim_player: AnimationPlayer = null
 var _celebrating: bool = false
+var _was_on_floor: bool = true
+var _fall_time: float = 0.0
+var _void_falling: bool = false
 
 
 func _ready() -> void:
@@ -42,7 +45,7 @@ func _ready() -> void:
 func _configure_looping_animations() -> void:
 	if _anim_player == null:
 		return
-	for anim_name in ["idle", "walk", "run", "celebrate"]:
+	for anim_name in ["idle", "walk", "run", "fall", "celebrate"]:
 		if _anim_player.has_animation(anim_name):
 			_anim_player.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 
@@ -121,7 +124,35 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, effective_speed)
 
 	move_and_slide()
+	if not _void_falling:
+		_update_fall_and_landing_feel(delta)
 	_update_movement_state()
+
+
+func _update_fall_and_landing_feel(delta: float) -> void:
+	var on_floor := is_on_floor()
+	if not on_floor:
+		if velocity.y < -0.5:
+			_fall_time += delta
+			var fall_ratio := clampf(-velocity.y / 14.0, 0.0, 1.0)
+			visuals.rotation.x = lerpf(visuals.rotation.x, 0.14 + fall_ratio * 0.16, 8.0 * delta)
+			visuals.rotation.z = lerpf(visuals.rotation.z, sin(_fall_time * 9.5) * (0.06 + fall_ratio * 0.05), 10.0 * delta)
+			var target_sc := Vector3(1.0 - fall_ratio * 0.06, 1.0 + fall_ratio * 0.08, 1.0 - fall_ratio * 0.06)
+			visuals.scale = visuals.scale.lerp(target_sc, 8.0 * delta)
+		else:
+			_fall_time = 0.0
+			visuals.rotation.x = lerpf(visuals.rotation.x, -0.08, 8.0 * delta)
+			visuals.rotation.z = lerpf(visuals.rotation.z, 0.0, 10.0 * delta)
+			visuals.scale = visuals.scale.lerp(Vector3(0.95, 1.06, 0.95), 8.0 * delta)
+	else:
+		if not _was_on_floor:
+			# Pequeño squash al aterrizar
+			visuals.scale = Vector3(1.13, 0.85, 1.13)
+		_fall_time = 0.0
+		visuals.rotation.x = lerpf(visuals.rotation.x, 0.0, 12.0 * delta)
+		visuals.rotation.z = lerpf(visuals.rotation.z, 0.0, 12.0 * delta)
+		visuals.scale = visuals.scale.lerp(Vector3.ONE, 12.0 * delta)
+	_was_on_floor = on_floor
 
 
 func _rotate_camera(delta_angles: Vector2) -> void:
@@ -158,6 +189,43 @@ func _play_anim(anim_name: StringName) -> void:
 func play_celebrate() -> void:
 	_celebrating = true
 	_play_anim(&"celebrate")
+
+
+## Animación dramática cuando el jugador cae al vacío en un minijuego.
+func play_void_fall_anim() -> void:
+	if _void_falling:
+		return
+	_void_falling = true
+	can_move = false
+	_play_anim(&"fall")
+
+	# Pequeña nube/chispas celestes al caer (ligero para Android)
+	var p := CPUParticles3D.new()
+	p.amount = 18
+	p.lifetime = 0.9
+	p.one_shot = true
+	p.explosiveness = 0.85
+	var sm := SphereMesh.new()
+	sm.radius = 0.10
+	sm.height = 0.20
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.32, 0.88, 1.0, 1.0)
+	mat.emission_enabled = true
+	mat.emission = Color(0.28, 0.84, 1.0, 1.0)
+	mat.emission_energy_multiplier = 1.6
+	sm.material = mat
+	p.mesh = sm
+	p.spread = 180.0
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 4.5
+	p.position = Vector3(0.0, 0.9, 0.0)
+	add_child(p)
+	p.emitting = true
+
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(visuals, "rotation:y", visuals.rotation.y + TAU * 1.5, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(visuals, "rotation:x", 0.72, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(visuals, "scale", Vector3(0.18, 0.18, 0.18), 1.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 ## Permite que el joystick virtual de Android envíe la dirección de movimiento.

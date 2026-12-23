@@ -85,6 +85,12 @@ func _refresh_ui() -> void:
 	var is_new: bool = bool(data.get("is_new", false))
 
 	name_label.text = item_name
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	status_label.clip_text = true
+	status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	thumb_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rarity_label.text = ("✦ " + rarity.to_upper()) if rarity == "Legendario" else rarity.to_upper()
 
 	var rarity_col: Color = RARITY_COLORS.get(rarity, RARITY_COLORS["Común"])

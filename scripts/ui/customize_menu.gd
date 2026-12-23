@@ -728,42 +728,32 @@ func _select_category(cat_id: String) -> void:
 
 			_add_section_label("B. Animales Humanizados:")
 			var agrid := _create_responsive_grid()
-			var fox_active: bool = (cur_sp == "fox")
-			var fox_card := CATALOG_CARD_SCENE.instantiate() as CatalogItemCard
-			fox_card.custom_minimum_size = Vector2(126, 158)
-			agrid.add_child(fox_card)
-			fox_card.setup({
-				"sp": "fox",
-				"name": "Zorro Aventurero",
-				"rarity": "Épico",
-				"price": 0,
-				"thumb": "res://assets/thumbnails/animals/fox_adventurer.png",
-				"portrait_crop": true,
-				"unlocked": true,
-				"equipped": fox_active,
-			}, fox_active)
-			fox_card.card_selected.connect(func(_d: Dictionary) -> void:
-				_draft["species_id"] = "fox"
-				_refresh_3d_preview()
-				status_label.text = "Especie activa: Zorro Aventurero"
-				_select_category("species")
-			)
 			for a_entry in [
-				{"name": "Lobo Explorador", "rarity": "Raro", "note": "Próximamente"},
-				{"name": "Gato Viajero", "rarity": "Poco común", "note": "Próximamente"},
-				{"name": "Conejo Aventurero", "rarity": "Poco común", "note": "Próximamente"},
+				{"sp": "fox", "name": "Zorro Aventurero", "rarity": "Épico", "thumb": "res://assets/thumbnails/animals/fox_adventurer.png"},
+				{"sp": "wolf", "name": "Lobo Explorador", "rarity": "Raro", "thumb": "res://assets/thumbnails/animals/wolf_explorer.png"},
+				{"sp": "cat", "name": "Gato Viajero", "rarity": "Poco común", "thumb": "res://assets/thumbnails/animals/cat_traveler.png"},
+				{"sp": "rabbit", "name": "Conejo Aventurero", "rarity": "Poco común", "thumb": "res://assets/thumbnails/animals/rabbit_adventurer.png"},
 			]:
+				var a_active: bool = (cur_sp == str(a_entry["sp"]))
 				var acard := CATALOG_CARD_SCENE.instantiate() as CatalogItemCard
+				acard.custom_minimum_size = Vector2(126, 158)
 				agrid.add_child(acard)
 				acard.setup({
+					"sp": a_entry["sp"],
 					"name": a_entry["name"],
 					"rarity": a_entry["rarity"],
 					"price": 0,
-					"thumb": "",
-					"unlocked": false,
-					"equipped": false,
-					"compat_note": a_entry["note"],
-				}, false)
+					"thumb": a_entry["thumb"],
+					"portrait_crop": true,
+					"unlocked": true,
+					"equipped": a_active,
+				}, a_active)
+				acard.card_selected.connect(func(d: Dictionary) -> void:
+					_draft["species_id"] = str(d["sp"])
+					_refresh_3d_preview()
+					status_label.text = "Especie activa: %s" % str(d["name"])
+					_select_category("species")
+				)
 
 			_add_section_label("C. Criaturas Fantásticas:")
 			var f_box := PanelContainer.new()
