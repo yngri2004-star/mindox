@@ -16,6 +16,7 @@ var _last_shown_sec: int = -1
 
 
 func _ready() -> void:
+	CelestialArenaBackdrop.attach_to(self)
 	hud.set_objective("Caza de Cristales · Recoge cristales (60s)")
 	_spawn_crystals()
 
@@ -28,6 +29,12 @@ func _spawn_crystals() -> void:
 	]
 	for pos in positions:
 		_create_crystal(pos)
+
+
+func _play_sfx(sfx_name: String) -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_sfx"):
+		am.play_sfx(sfx_name)
 
 
 func _create_crystal(pos: Vector3) -> void:
@@ -56,13 +63,13 @@ func _create_crystal(pos: Vector3) -> void:
 			area.visible = false
 			area.set_deferred("monitoring", false)
 			_collected += 1
-			var bonus: int = 10 if GameState.profession_id == "RECOLECTOR" else 0
+			var bonus: int = 10 if GameState.profession_id.to_upper() == "RECOLECTOR" else 0
 			MissionManager.session_score += 25 + bonus
 			GameState.total_score += 25 + bonus
 			GameState.add_rewards(8, 8 + (bonus / 2))
-			AudioManager.play_sfx("collect")
+			_play_sfx("collect")
 			hud.set_score(MissionManager.session_score)
-			hud.set_objective("Cristales: %d · Tiempo: %ds" % [_collected, maxi(int(ceil(_time_left)), 0)])
+			hud.set_objective("Cristales: %d · Tiempo: %ds" % [_collected, ceili(_time_left)])
 			await get_tree().create_timer(5.0).timeout
 			if is_instance_valid(area) and is_inside_tree():
 				area.visible = true
@@ -94,7 +101,7 @@ func _process(delta: float) -> void:
 		if won:
 			GameState.wins += 1
 		GameState.record_match("CAZA DE CRISTALES", won, _collected * 25)
-		AudioManager.play_sfx("victory" if won else "alert")
+		_play_sfx("victory" if won else "alert")
 		hud.set_objective("¡Tiempo! Cristales: %d (+%d monedas) · Volviendo al Hub..." % [_collected, end_coins])
 		await get_tree().create_timer(1.8).timeout
 		if is_inside_tree():

@@ -22,6 +22,7 @@ const OP_TEAM_ASSIGN := 2
 const OP_START_MATCH := 3
 const OP_PLAYER_META := 4
 const OP_EXPEDITION_EVENT := 5
+const OP_PLAYER_APPEARANCE := 6
 
 var server_host: String = "127.0.0.1"
 var client: NakamaClient = null
@@ -182,6 +183,7 @@ func _enter_match(match_obj) -> void:
 	players_updated.emit(players_in_match)
 	_broadcast_team_state()
 	_broadcast_player_meta()
+	broadcast_appearance()
 
 
 func start_matchmaking() -> void:
@@ -283,6 +285,20 @@ func _broadcast_player_meta() -> void:
 	await socket.send_match_state_async(current_match_id, OP_PLAYER_META, payload)
 
 
+func broadcast_appearance() -> void:
+	if socket == null or current_match_id.is_empty():
+		return
+	var compact := _build_compact_appearance()
+	if session != null and players_in_match.has(session.user_id):
+		players_in_match[session.user_id]["appearance"] = compact
+	var payload := JSON.stringify(compact)
+	socket.send_match_state_async(current_match_id, OP_PLAYER_APPEARANCE, payload)
+
+
+func _build_compact_appearance() -> Dictionary:
+	return get_local_appearance_payload()
+
+
 func start_online_match(scene_path: String) -> void:
 	if socket == null or current_match_id.is_empty():
 		return
@@ -323,6 +339,7 @@ func _on_match_presence(presence_event) -> void:
 	players_updated.emit(players_in_match)
 	_broadcast_team_state()
 	_broadcast_player_meta()
+	broadcast_appearance()
 
 
 func _on_match_state(state_event) -> void:
@@ -352,3 +369,7 @@ func _on_match_state(state_event) -> void:
 			player_state_received.emit(sender_id, data)
 		OP_EXPEDITION_EVENT:
 			expedition_event_received.emit(data)
+		OP_PLAYER_APPEARANCE:
+			if players_in_match.has(sender_id):
+				players_in_match[sender_id]["appearance"] = data
+				players_updated.emit(players_in_match)

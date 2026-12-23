@@ -18,9 +18,16 @@ var _is_constructor: bool = false
 var _is_collector: bool = false
 
 
+func _play_sfx(sfx_name: String) -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_sfx"):
+		am.play_sfx(sfx_name)
+
+
 func _ready() -> void:
-	_is_constructor = GameState.profession_id == "CONSTRUCTOR"
-	_is_collector = GameState.profession_id == "RECOLECTOR"
+	CelestialArenaBackdrop.attach_to(self)
+	_is_constructor = GameState.profession_id.to_upper() in ["BUILDER", "CONSTRUCTOR"]
+	_is_collector = GameState.profession_id.to_upper() in ["GATHERER", "RECOLECTOR"]
 	_needed = 3 if _is_constructor else 4
 	bridge_body.visible = false
 	bridge_body.process_mode = Node.PROCESS_MODE_DISABLED
@@ -64,7 +71,7 @@ func _spawn_materials() -> void:
 				MissionManager.session_score += pts_gain
 				GameState.total_score += pts_gain
 				GameState.add_rewards(6, coin_gain)
-				AudioManager.play_sfx("collect")
+				_play_sfx("collect")
 				hud.set_score(MissionManager.session_score)
 				if _materials_collected >= _needed:
 					_build_bridge()

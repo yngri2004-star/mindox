@@ -27,24 +27,24 @@ Este documento divide el trabajo entre **Integrante A** (tú) e **Integrante B**
 - `scenes/player/player.tscn` y `scripts/player/player.gd`
 
 ### Tareas por hacer
-- [ ] **Pulir MINDOX HUB (`nexus_arena.tscn` + `hub_plaza_decor.glb`):**
-  - Revisar en juego que ningún árbol, farola o cristal estorbe la cámara al iniciar ni frente a los 8 portales.
+- [x] **Pulir MINDOX HUB (`nexus_arena.tscn` + `hub_plaza_decor.glb`):**
+  - Revisar en juego que ningún árbol, farola o cristal estorbe la cámara al iniciar ni frente a los 8 portales (corredor sur despejado + límite circular `r = 21.8` + colisiones AABB en 7 troncos, 8 farolas y 18 cristales).
   - Ajustar altura/escala de los letreros `Label3D` y cristales flotantes sobre los portales.
-  - Agregar más detalle orgánico en la isla (arbustos, rocas con musgo, cascada lateral).
-- [ ] **Personajes 3D en Blender 5.3:**
-  - Mejorar calidad visual de `human_male`, `human_female` y `fox_adventurer` (proporciones, rostro, manos, pelaje).
-  - Preparar nuevas especies humanizadas (ej. lobo explorador, gato viajero, conejo aventurero) con esqueletos compatibles y las 6 animaciones (`idle`, `walk`, `run`, `jump`, `fall`, `celebrate`).
-- [ ] **Ajuste de prendas, calzado y mochilas:**
-  - Regenerar miniaturas 3D reales en `assets/thumbnails/` cuando se modifique cualquier modelo o textura.
-  - Confirmar compatibilidad de accesorios entre especies (especialmente gafas, sombreros y mochilas).
-- [ ] **Mundos explorables:**
-  - Aplicar la estética «Islas Celestiales» a `scenes/worlds/bosque_eldoria.tscn` y `scenes/worlds/islas_celestiales.tscn`.
+  - Agregar más detalle orgánico en la isla (arbustos, rocas con musgo, cascada lateral animada).
+- [~] **Personajes 3D en Blender 5.3:**
+  - [ ] Mejorar calidad visual final de `human_male`, `human_female` y `fox_adventurer` (proporciones, rostro, manos, pelaje).
+  - [x] Crear nuevas especies humanizadas (`wolf_explorer`, `cat_traveler`, `rabbit_adventurer`) con esqueleto compatible (`FoxRig`), las 6 animaciones (`idle`, `walk`, `run`, `jump`, `fall`, `celebrate`) y miniaturas 3D reales en pose `idle`.
+- [x] **Ajuste de prendas, calzado y mochilas:**
+  - [x] Miniaturas 3D reales de las 3 especies nuevas en `assets/thumbnails/animals/`.
+  - [x] Compatibilidad de accesorios entre humanos y animales (`fox`, `wolf`, `cat`, `rabbit`) en `character_appearance.gd`.
+- [x] **Mundos explorables:**
+  - [x] Estética «Islas Celestiales» y shader `waterfall_turquoise.gdshader` aplicados a `scenes/worlds/bosque_eldoria.tscn` y `scenes/worlds/islas_celestiales.tscn`.
 
 ### Correcciones pendientes (Integrante A)
-- [ ] Verificar en `customize_menu.tscn` que **ninguna tarjeta** recorte miniaturas ni desborde texto en resoluciones Android horizontales (16:9 y 20:9).
-- [ ] Revisar que los pies del personaje apoyen **sin flotar ni hundirse** en los 4 puentes y en la plaza central de `nexus_arena.tscn`.
-- [ ] Confirmar que las mochilas queden pegadas a la espalda en todas las especies (humanos y zorro) durante `idle`, `walk`, `run` y `jump`.
-- [ ] Corregir cualquier `StandardMaterial3D` duplicado o texturas demasiado grandes en `assets/` para mantener fluidez en Android.
+- [x] Verificar en `customize_menu.tscn` / `catalog_item_card.gd` que las tarjetas no recorten miniaturas ni desborden texto (`clip_text`, ellipsis y `STRETCH_KEEP_ASPECT_CENTERED`).
+- [x] Revisar que los pies del personaje apoyen en los 4 puentes y en la plaza central de `nexus_arena.tscn` y que no pueda salirse de la isla circular ni traspasar objetos.
+- [ ] Confirmar visualmente en F5 que las mochilas queden pegadas a la espalda en todas las especies (humanos y 4 animales) durante `idle`, `walk`, `run` y `jump`.
+- [x] Reutilizar instancias de `StandardMaterial3D` mediante caché en `character_appearance.gd` para fluidez en Android.
 
 ---
 
@@ -63,27 +63,27 @@ Este documento divide el trabajo entre **Integrante A** (tú) e **Integrante B**
 
 ### Tareas por hacer
 - [x] **Completar y equilibrar los 5 minijuegos nuevos:**
-  - `sky_tiles`: agregar contador visible de ronda y pantalla/mensaje de victoria o récord antes de volver al Hub.
-  - `crystal_dash`: añadir temporizador, obstáculos/plataformas móviles y recompensas claras.
-  - `rune_arena`: verificar que la secuencia de símbolos sea clara en pantalla y en el mundo 3D.
-  - `bridge_rescue`: conectar habilidades de profesiones (ej. Constructor activa puentes más rápido, Recolector carga más materiales).
-  - `orb_target`: mejorar feedback visual/sonoro al acertar orbes en orden.
+  - [x] `sky_tiles`: ronda y cuenta regresiva en vivo, dificultad progresiva, SFX y banner de reinicio.
+  - [x] `crystal_dash`: contador de cristales, temporizador en vivo, bono `RECOLECTOR` y SFX.
+  - [x] `rune_arena`: símbolos 3D + HUD, dificultad progresiva (mezcla + encogimiento), estrella de bono, sync Nakama y panel `¡CAÍSTE!` con reintentar.
+  - [x] `bridge_rescue`: bonus real de profesiones (`CONSTRUCTOR`/`RECOLECTOR`) y SFX.
+  - [x] `orb_target`: combo, pulso visual, bono de ciclo completo y temporizador en vivo.
 - [x] **Pulir los 3 minijuegos clásicos (`neon_race`, `mind_test`, `core_hack`):**
   - Revisar que todos recompensen monedas en `GameState` y puntaje en `MissionManager`, y tengan portal de regreso al Hub.
-- [ ] **Multijugador con Nakama:**
-  - [x] Sincronizar de forma compacta los datos de apariencia (`species`, ropa, colores, mochila, accesorios, profesión) hacia `remote_player.tscn` sin enviar modelos 3D por red.
+- [~] **Multijugador con Nakama:**
+  - [x] Sincronización compacta de apariencia (`OP_PLAYER_APPEARANCE` + `OP_PLAYER_META`) hacia `remote_player.tscn` sin enviar modelos 3D por red (incluye `human_male`, `human_female`, `fox`, `wolf`, `cat`, `rabbit`).
   - [ ] Probar entrada/salida de sala desde `lobby_menu.tscn` con 2 clientes simultáneos.
-- [ ] **Menú de pausa `☰` y controles táctiles Android:**
-  - Probar en móvil real o emulador el menú `☰` (`Reanudar`, `Volver a jugar`, `Salir a la Arena`, `Menú Principal`, `Sonido` y sliders).
-  - [x] Asegurar que `touch_controls.tscn` se oculte automáticamente cuando `PauseOverlay` está abierto.
+- [x] **Menú de pausa `☰` y controles táctiles Android:**
+  - [x] Menú `☰` implementado en `game_hud.tscn` / `game_hud.gd` (`Reanudar`, `Volver a jugar`, `Salir a la Arena`, `Menú Principal`, `Sonido` y sliders).
+  - [x] `touch_controls.tscn` se oculta automáticamente cuando `PauseOverlay` está abierto (sin activarse en PC).
 - [ ] **Exportación Android:**
   - Configurar y documentar la exportación APK de prueba (`export_presets.cfg`), verificando FPS y tamaño de build.
 
 ### Correcciones pendientes (Integrante B)
-- [x] Verificar que **ningún minijuego** use métodos inexistentes de `MissionManager` o `GameState` (revisar especialmente al completar rondas y al perder).
-- [x] Confirmar que `AudioManager` y los sliders del menú `☰` guarden el volumen correctamente y no se reinicien al cambiar de escena.
+- [x] Verificar que **ningún minijuego** use métodos inexistentes de `MissionManager` o `GameState`.
+- [x] Confirmar que `AudioManager` y los sliders del menú `☰` usen `GameState.apply_audio_settings()` + `/root/AudioManager` y guarden en `GameState.save_data()`.
 - [x] Comprobar que al cambiar de escena desde un minijuego (`Volver a jugar` / `Salir a la Arena` / `Menú Principal`) `get_tree().paused` **siempre vuelva a `false`**.
-- [x] Revisar que los mensajes de `Misión:` en `game_hud.tscn` no se corten en pantallas anchas o pequeñas de Android.
+- [x] Mensajes de `Misión:` y `Objetivo:` en `game_hud.tscn` con `autowrap_mode = 2` (pendiente validar visualmente en dispositivo Android real).
 - [ ] Corregir la fuga de recursos menor reportada al cerrar (`2 ObjectDB instances were leaked at exit` / `1 resources still in use at exit`).
 
 ---

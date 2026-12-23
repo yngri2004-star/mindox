@@ -14,6 +14,17 @@
 [ext_resource type="Script" path="res://scripts/multiplayer/remote_players_spawner.gd" id="12_spawner"]
 [ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="13_theme"]
 [ext_resource type="Script" path="res://scripts/game/collectible_crystal.gd" id="14_relic"]
+[ext_resource type="PackedScene" path="res://assets/environments/celestial_world/distant_mountain_range.glb" id="15_mountains"]
+[ext_resource type="PackedScene" path="res://assets/environments/celestial_world/celestial_island_far_a.glb" id="16_far_a"]
+[ext_resource type="PackedScene" path="res://assets/environments/celestial_world/celestial_island_far_b.glb" id="17_far_b"]
+[ext_resource type="PackedScene" path="res://assets/environments/celestial_world/celestial_cloud_a.glb" id="18_cloud"]
+[ext_resource type="Shader" path="res://assets/shaders/waterfall_turquoise.gdshader" id="19_water_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_eldoria_river"]
+shader = ExtResource("19_water_shader")
+shader_parameter/water_deep = Color(0.08, 0.72, 0.90, 0.88)
+shader_parameter/water_foam = Color(0.88, 0.98, 1.0, 0.94)
+shader_parameter/speed = 0.85
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 material = ExtResource("4_grass")
@@ -27,7 +38,7 @@ material = ExtResource("5_earth")
 size = Vector3(3.2, 0.05, 42)
 
 [sub_resource type="BoxMesh" id="BoxMesh_river"]
-material = ExtResource("8_water")
+material = SubResource("ShaderMat_eldoria_river")
 size = Vector3(54, 0.12, 5.5)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bridge"]
@@ -109,6 +120,26 @@ mesh = SubResource("BoxMesh_trail")
 [node name="River" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 mesh = SubResource("BoxMesh_river")
+
+[node name="CelestialBackdrop" type="Node3D" parent="."]
+
+[node name="MountainsNorth" parent="CelestialBackdrop" instance=ExtResource("15_mountains")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, -4.5, -52.0)
+
+[node name="MountainsWest" parent="CelestialBackdrop" instance=ExtResource("15_mountains")]
+transform = Transform3D(-4.37114e-08, 0, 1.3, 0, 1.3, 0, -1.3, 0, -4.37114e-08, -54.0, -5.0, 0.0)
+
+[node name="FarIslandA" parent="CelestialBackdrop" instance=ExtResource("16_far_a")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 40.0, 3.0, -34.0)
+
+[node name="FarIslandB" parent="CelestialBackdrop" instance=ExtResource("17_far_b")]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, -42.0, 2.5, -30.0)
+
+[node name="Cloud1" parent="CelestialBackdrop" instance=ExtResource("18_cloud")]
+transform = Transform3D(2.6, 0, 0, 0, 1.8, 0, 0, 0, 2.2, -18.0, 10.5, -32.0)
+
+[node name="Cloud2" parent="CelestialBackdrop" instance=ExtResource("18_cloud")]
+transform = Transform3D(2.8, 0, 0, 0, 2.0, 0, 0, 0, 2.4, 22.0, 11.5, -36.0)
 
 [node name="WoodBridge" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)

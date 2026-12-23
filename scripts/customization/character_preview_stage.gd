@@ -10,6 +10,12 @@ const CHARACTER_SCENES := {
 	"human_female": "res://assets/characters/humans/human_female.glb",
 	"fox_male": "res://assets/characters/animals/fox_adventurer.glb",
 	"fox_female": "res://assets/characters/animals/fox_adventurer.glb",
+	"wolf_male": "res://assets/characters/animals/wolf_explorer.glb",
+	"wolf_female": "res://assets/characters/animals/wolf_explorer.glb",
+	"cat_male": "res://assets/characters/animals/cat_traveler.glb",
+	"cat_female": "res://assets/characters/animals/cat_traveler.glb",
+	"rabbit_male": "res://assets/characters/animals/rabbit_adventurer.glb",
+	"rabbit_female": "res://assets/characters/animals/rabbit_adventurer.glb",
 }
 
 @onready var character_pivot: Node3D = $CharacterPivot

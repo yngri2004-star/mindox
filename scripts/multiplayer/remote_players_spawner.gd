@@ -4,6 +4,19 @@ extends Node3D
 const REMOTE_PLAYER_SCENE := preload("res://scenes/player/remote_player.tscn")
 const SEND_INTERVAL := 0.05 # 20 actualizaciones por segundo.
 
+const SPECIES_SCENES := {
+	"human_male": "res://assets/characters/humans/human_male.glb",
+	"human_female": "res://assets/characters/humans/human_female.glb",
+	"fox_male": "res://assets/characters/animals/fox_adventurer.glb",
+	"fox_female": "res://assets/characters/animals/fox_adventurer.glb",
+	"wolf_male": "res://assets/characters/animals/wolf_explorer.glb",
+	"wolf_female": "res://assets/characters/animals/wolf_explorer.glb",
+	"cat_male": "res://assets/characters/animals/cat_traveler.glb",
+	"cat_female": "res://assets/characters/animals/cat_traveler.glb",
+	"rabbit_male": "res://assets/characters/animals/rabbit_adventurer.glb",
+	"rabbit_female": "res://assets/characters/animals/rabbit_adventurer.glb",
+}
+
 @export var local_player_path: NodePath = NodePath("../Player")
 
 var _local_player: CharacterBody3D = null
@@ -68,26 +81,40 @@ func _sync_player_list(players: Dictionary) -> void:
 		var label := remote.get_node_or_null("NameLabel") as Label3D
 		if label:
 			label.text = str(players[user_id].get("username", "Agente"))
-		var raw_app = players[user_id].get("appearance", null)
-		if typeof(raw_app) == TYPE_DICTIONARY and not raw_app.is_empty():
-			var app_hash: int = str(raw_app).hash()
+		var app_raw = players[user_id].get("appearance", null)
+		if typeof(app_raw) == TYPE_DICTIONARY and not app_raw.is_empty():
+			var app_hash: int = str(app_raw).hash()
 			if _applied_appearance_hash.get(user_id, 0) != app_hash:
 				_applied_appearance_hash[user_id] = app_hash
-				_apply_remote_appearance(remote, raw_app)
+				_apply_remote_appearance(remote, app_raw)
 
 
-func _apply_remote_appearance(remote: Node3D, raw_app: Dictionary) -> void:
-	var model := remote.get_node_or_null("Visuals/AdventurerModel")
+func _apply_remote_appearance(remote: Node3D, raw: Dictionary) -> void:
+	var visuals := remote.get_node_or_null("Visuals") as Node3D
+	if visuals == null:
+		return
+	var sp: String = str(raw.get("species_id", "human"))
+	var bt: String = str(raw.get("body_type", "male"))
+	var key := "%s_%s" % [sp, bt]
+	var model := visuals.get_node_or_null("AdventurerModel") as Node3D
+	if str(remote.get_meta("model_key", "")) != key and SPECIES_SCENES.has(key):
+		var packed := load(SPECIES_SCENES[key]) as PackedScene
+		if packed:
+			if model:
+				visuals.remove_child(model)
+				model.queue_free()
+			model = packed.instantiate() as Node3D
+			model.name = "AdventurerModel"
+			model.rotation.y = PI
+			visuals.add_child(model)
+			remote.set_meta("model_key", key)
 	if model == null:
 		return
-	var cfg: Dictionary = {}
-	for key in raw_app:
-		var val = raw_app[key]
-		if str(key).ends_with("_color") and typeof(val) == TYPE_STRING:
-			cfg[key] = Color.html(val)
-		else:
-			cfg[key] = val
-	CharacterAppearance.apply_to_model(model, cfg)
+	var decoded := raw.duplicate()
+	for ck in ["skin_color", "hair_color", "suit_color", "pants_color", "boots_color", "backpack_color", "visor_color"]:
+		if decoded.has(ck) and typeof(decoded[ck]) == TYPE_STRING:
+			decoded[ck] = Color.html(str(decoded[ck]))
+	CharacterAppearance.apply_to_model(model, decoded)
 
 
 func _on_player_state_received(user_id: String, state: Dictionary) -> void:

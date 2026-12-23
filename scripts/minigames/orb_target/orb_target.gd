@@ -15,7 +15,14 @@ var _combo: int = 0
 var _last_shown_sec: int = -1
 
 
+func _play_sfx(sfx_name: String) -> void:
+	var am := get_node_or_null("/root/AudioManager")
+	if am and am.has_method("play_sfx"):
+		am.play_sfx(sfx_name)
+
+
 func _ready() -> void:
+	CelestialArenaBackdrop.attach_to(self)
 	_spawn_orbs()
 	_highlight_next()
 
@@ -63,7 +70,7 @@ func _spawn_orbs() -> void:
 				MissionManager.session_score += pts
 				GameState.total_score += pts
 				GameState.add_rewards(10, coins)
-				AudioManager.play_sfx("victory" if cycle_bonus else "collect")
+				_play_sfx("victory" if cycle_bonus else "collect")
 				hud.set_score(MissionManager.session_score)
 				_pulse_orb(area)
 				_next_idx = (_next_idx + 1) % _orbs.size()
@@ -94,7 +101,7 @@ func _highlight_next() -> void:
 	hud.set_objective("Orbes Mágicos · Toca #%d · Combo: %d (%ds)" % [
 		_next_idx + 1,
 		_combo,
-		maxi(int(ceil(_time_left)), 0),
+		ceili(maxf(_time_left, 0.0)),
 	])
 
 
@@ -116,7 +123,7 @@ func _process(delta: float) -> void:
 		if won:
 			GameState.wins += 1
 		GameState.record_match("ORBES MÁGICOS", won, MissionManager.session_score)
-		AudioManager.play_sfx("victory" if won else "alert")
+		_play_sfx("victory" if won else "alert")
 		hud.set_objective("¡Tiempo! Combo final: %d · Volviendo al Hub..." % _combo)
 		await get_tree().create_timer(1.5).timeout
 		if is_inside_tree():

@@ -44,6 +44,7 @@ var _bonus_star: Area3D = null
 
 func _ready() -> void:
 	randomize()
+	CelestialArenaBackdrop.attach_to(self)
 	_crystal_base_y = sky_crystal_mesh.position.y
 	_build_slabs()
 	_build_sky_crystal_label()
