@@ -1,42 +1,63 @@
 extends Control
-## Pantalla de Inicio de Sesión y Registro real mediante Nakama.
+## Pantalla de Inicio de Sesión y Registro solo con Usuario y Contraseña.
+## El servidor se gestiona internamente sin mostrar el enlace en la UI.
 
-@onready var host_input: LineEdit = $CenterContainer/Panel/Layout/HostRow/HostInput
-@onready var email_input: LineEdit = $CenterContainer/Panel/Layout/EmailInput
 @onready var password_input: LineEdit = $CenterContainer/Panel/Layout/PasswordInput
 @onready var username_input: LineEdit = $CenterContainer/Panel/Layout/UsernameInput
 @onready var status_label: Label = $CenterContainer/Panel/Layout/StatusLabel
 @onready var login_button: Button = $CenterContainer/Panel/Layout/ButtonsRow/LoginButton
 @onready var register_button: Button = $CenterContainer/Panel/Layout/ButtonsRow/RegisterButton
 
+var _request_pending: bool = false
+
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	host_input.text = NakamaManager.server_host
 	status_label.text = ""
 	NakamaManager.auth_succeeded.connect(_on_auth_succeeded)
 	NakamaManager.auth_failed.connect(_on_auth_failed)
+	password_input.text_submitted.connect(func(_t: String) -> void:
+		_submit(false)
+	)
 
 
 func _set_busy(busy: bool) -> void:
+	_request_pending = busy
 	login_button.disabled = busy
 	register_button.disabled = busy
 
 
-func _submit(create_account: bool) -> void:
-	var host: String = host_input.text.strip_edges()
-	var email: String = email_input.text.strip_edges()
-	var password: String = password_input.text
-	var username: String = username_input.text.strip_edges()
+func _is_valid_username(user: String) -> bool:
+	if user.length() < 3 or user.length() > 24:
+		return false
+	var regex := RegEx.new()
+	regex.compile("^[A-Za-z0-9_.-]+$")
+	return regex.search(user) != null
 
-	if host.is_empty() or email.is_empty() or password.length() < 8:
-		status_label.text = "Ingresa servidor, correo y contraseña (mín. 8 caracteres)."
+
+func _submit(create_account: bool) -> void:
+	if _request_pending:
+		return
+	var username: String = username_input.text.strip_edges()
+	var password: String = password_input.text
+
+	if not _is_valid_username(username):
+		status_label.text = "Usa un usuario de 3 a 24 caracteres (letras, números, _ . -)."
+		return
+	if password.length() < 8:
+		status_label.text = "La contraseña debe tener al menos 8 caracteres."
 		return
 
-	NakamaManager.server_host = host
-	status_label.text = "Conectando con Nakama..."
+	status_label.text = "Creando cuenta..." if create_account else "Iniciando sesión..."
 	_set_busy(true)
-	await NakamaManager.authenticate_email(email, password, username, create_account)
+
+	# Si el servidor gratuito estaba dormido, avisa amablemente tras 3 segundos.
+	get_tree().create_timer(3.0).timeout.connect(func() -> void:
+		if _request_pending and is_inside_tree():
+			status_label.text = "Despertando servidor, espera un momento..."
+	)
+
+	await NakamaManager.authenticate_username(username, password, create_account)
 
 
 func _on_login_button_pressed() -> void:

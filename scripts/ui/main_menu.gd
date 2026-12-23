@@ -24,6 +24,7 @@ const SPECIES_SCENES := {
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	NakamaManager.warmup_server()
 	player_name_label.text = GameState.player_name
 	level_label.text = "Niv. %d" % GameState.level
 	coins_label.text = "%d Monedas" % GameState.coins

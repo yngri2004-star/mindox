@@ -42,10 +42,11 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
 theme_override_font_sizes/font_size = 28
-text = "CONEXIÓN ONLINE (NAKAMA)"
+text = "CONEXIÓN EN LÍNEA"
 horizontal_alignment = 1
 
 [node name="HostRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 10
 
@@ -56,21 +57,22 @@ text = "Servidor:"
 [node name="HostInput" type="LineEdit" parent="CenterContainer/Panel/Layout/HostRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "127.0.0.1"
-placeholder_text = "127.0.0.1 o https://tu-tunel.trycloudflare.com"
+text = "https://mindox-nakama.onrender.com"
+placeholder_text = "Servidor"
 
 [node name="EmailInput" type="LineEdit" parent="CenterContainer/Panel/Layout"]
+visible = false
 layout_mode = 2
 placeholder_text = "Correo electrónico"
+
+[node name="UsernameInput" type="LineEdit" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+placeholder_text = "Usuario (mínimo 3 caracteres)"
 
 [node name="PasswordInput" type="LineEdit" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
 placeholder_text = "Contraseña (mínimo 8 caracteres)"
 secret = true
-
-[node name="UsernameInput" type="LineEdit" parent="CenterContainer/Panel/Layout"]
-layout_mode = 2
-placeholder_text = "Nombre de agente (solo para registro)"
 
 [node name="StatusLabel" type="Label" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2

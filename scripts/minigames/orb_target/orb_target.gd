@@ -23,7 +23,33 @@ func _play_sfx(sfx_name: String) -> void:
 
 func _ready() -> void:
 	CelestialArenaBackdrop.attach_to(self)
+	if not NakamaManager.expedition_event_received.is_connected(_on_net_event):
+		NakamaManager.expedition_event_received.connect(_on_net_event)
 	_spawn_orbs()
+	_highlight_next()
+
+
+func _on_net_event(data: Dictionary) -> void:
+	if str(data.get("event", "")) != "orb_hit":
+		return
+	var idx: int = int(str(data.get("id", "-1")))
+	if idx == _next_idx and idx >= 0 and idx < _orbs.size():
+		_advance_orb(idx, false)
+
+
+func _advance_orb(idx: int, is_local: bool) -> void:
+	_combo += 1
+	var cycle_bonus: bool = idx == _orbs.size() - 1
+	if is_local:
+		var pts: int = 60 if cycle_bonus else 35
+		var coins: int = 20 if cycle_bonus else 10
+		MissionManager.session_score += pts
+		GameState.total_score += pts
+		GameState.add_rewards(10, coins)
+		hud.set_score(MissionManager.session_score)
+	_play_sfx("victory" if cycle_bonus else "collect")
+	_pulse_orb(_orbs[idx])
+	_next_idx = (idx + 1) % _orbs.size()
 	_highlight_next()
 
 
@@ -63,18 +89,8 @@ func _spawn_orbs() -> void:
 		var idx := i
 		area.body_entered.connect(func(body: Node3D) -> void:
 			if body is CharacterBody3D and idx == _next_idx:
-				_combo += 1
-				var cycle_bonus: bool = _next_idx == _orbs.size() - 1
-				var pts: int = 60 if cycle_bonus else 35
-				var coins: int = 20 if cycle_bonus else 10
-				MissionManager.session_score += pts
-				GameState.total_score += pts
-				GameState.add_rewards(10, coins)
-				_play_sfx("victory" if cycle_bonus else "collect")
-				hud.set_score(MissionManager.session_score)
-				_pulse_orb(area)
-				_next_idx = (_next_idx + 1) % _orbs.size()
-				_highlight_next()
+				_advance_orb(idx, true)
+				NakamaManager.send_expedition_event("orb_hit", str(idx))
 		)
 		orbs_root.add_child(area)
 		_orbs.append(area)

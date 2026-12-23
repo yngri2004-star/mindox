@@ -72,7 +72,7 @@ func _on_ready_button_pressed() -> void:
 
 
 func _on_start_button_pressed() -> void:
-	await NakamaManager.start_online_match(MissionManager.get_entry_scene())
+	await NakamaManager.start_online_match("res://scenes/environments/nexus_arena.tscn")
 
 
 func _on_leave_button_pressed() -> void:
