@@ -3,6 +3,48 @@
 [ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/minigames/mind_test/mind_test_manager.gd" id="2_script"]
 
+[sub_resource type="Gradient" id="Grad_aurora_bg"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.05, 0.09, 0.24, 1, 0.14, 0.12, 0.34, 1, 0.06, 0.28, 0.42, 1)
+
+[sub_resource type="GradientTexture2D" id="GradTex_aurora_bg"]
+gradient = SubResource("Grad_aurora_bg")
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_main_card"]
+bg_color = Color(0.11, 0.10, 0.18, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.86, 0.68, 0.28, 0.96)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0.02, 0.04, 0.10, 0.62)
+shadow_size = 20
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info_pill"]
+bg_color = Color(0.16, 0.18, 0.29, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.55, 0.46, 0.26, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
 [node name="MindTest" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -13,14 +55,39 @@ grow_vertical = 2
 theme = ExtResource("1_theme")
 script = ExtResource("2_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.75, 0.89, 0.98, 1)
+texture = SubResource("GradTex_aurora_bg")
+expand_mode = 1
+
+[node name="CelestialCrystalsLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopMenuBtn" type="Button" parent="."]
+custom_minimum_size = Vector2(48, 40)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 54.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 22
+tooltip_text = "Pausa y Opciones"
+text = "☰"
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -29,39 +96,66 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(540, 0)
+custom_minimum_size = Vector2(620, 0)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_main_card")
 
 [node name="Layout" type="VBoxContainer" parent="CenterContainer/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.14, 0.42, 0.72, 1)
-theme_override_font_sizes/font_size = 30
-text = "PRUEBA DE RUNAS"
+theme_override_colors/font_color = Color(0.98, 0.86, 0.48, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 32
+text = "✦  DUELO DE RUNAS  ✦"
 horizontal_alignment = 1
+
+[node name="PlayersStrip" type="VBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="HeaderRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="RoundLabel" type="Label" parent="CenterContainer/Panel/Layout/HeaderRow"]
+[node name="RoundPill" type="PanelContainer" parent="CenterContainer/Panel/Layout/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_info_pill")
+
+[node name="RoundLabel" type="Label" parent="CenterContainer/Panel/Layout/HeaderRow/RoundPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
+theme_override_font_sizes/font_size = 16
 text = "Ronda 1 / 3"
 
-[node name="TimerLabel" type="Label" parent="CenterContainer/Panel/Layout/HeaderRow"]
+[node name="TimerPill" type="PanelContainer" parent="CenterContainer/Panel/Layout/HeaderRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.0, 0.9, 1.0, 1)
-text = "Tiempo: 15.0 s"
+theme_override_styles/panel = SubResource("StyleBoxFlat_info_pill")
+
+[node name="TimerLabel" type="Label" parent="CenterContainer/Panel/Layout/HeaderRow/TimerPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.92, 1.0, 1)
+theme_override_font_sizes/font_size = 16
+text = "⏱ 20.0 s"
 
 [node name="StatusLabel" type="Label" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.92, 0.86, 1)
+theme_override_font_sizes/font_size = 17
 text = "Observa la secuencia..."
 horizontal_alignment = 1
+
+[node name="GemsRow" type="HBoxContainer" parent="CenterContainer/Panel/Layout"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
 
 [node name="PadsGrid" type="GridContainer" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
@@ -70,32 +164,36 @@ theme_override_constants/v_separation = 14
 columns = 2
 
 [node name="Pad0" type="Button" parent="CenterContainer/Panel/Layout/PadsGrid"]
-custom_minimum_size = Vector2(220, 110)
+custom_minimum_size = Vector2(265, 114)
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.98, 0.94, 1)
 theme_override_font_sizes/font_size = 24
-text = "△ CIAN"
+text = "☀\nSOL"
 
 [node name="Pad1" type="Button" parent="CenterContainer/Panel/Layout/PadsGrid"]
-custom_minimum_size = Vector2(220, 110)
+custom_minimum_size = Vector2(265, 114)
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.98, 0.94, 1)
 theme_override_font_sizes/font_size = 24
-text = "◇ MORADO"
+text = "✿\nHOJA"
 
 [node name="Pad2" type="Button" parent="CenterContainer/Panel/Layout/PadsGrid"]
-custom_minimum_size = Vector2(220, 110)
+custom_minimum_size = Vector2(265, 114)
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.98, 0.94, 1)
 theme_override_font_sizes/font_size = 24
-text = "○ VERDE"
+text = "≈\nAGUA"
 
 [node name="Pad3" type="Button" parent="CenterContainer/Panel/Layout/PadsGrid"]
-custom_minimum_size = Vector2(220, 110)
+custom_minimum_size = Vector2(265, 114)
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.98, 0.94, 1)
 theme_override_font_sizes/font_size = 24
-text = "□ ÁMBAR"
+text = "◆\nCRISTAL"
 
 [node name="BackMenuButton" type="Button" parent="CenterContainer/Panel/Layout"]
 layout_mode = 2
-text = "SALIR AL MENÚ"
+text = "VOLVER A LA ARENA"
 
 [node name="ResultOverlay" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -138,7 +236,74 @@ text = "VOLVER A NEXUS ARENA"
 layout_mode = 2
 text = "MENÚ PRINCIPAL"
 
-[connection signal="pressed" from="CenterContainer/Panel/Layout/BackMenuButton" to="." method="_on_menu_button_pressed"]
+[node name="PauseOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.08, 0.16, 0.65)
+
+[node name="Center" type="CenterContainer" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseCard" type="PanelContainer" parent="PauseOverlay/Center"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="PauseOverlay/Center/PauseCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PauseTitle" type="Label" parent="PauseOverlay/Center/PauseCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "PAUSA · DUELO DE RUNAS"
+horizontal_alignment = 1
+
+[node name="ResumeBtn" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+layout_mode = 2
+text = "▶  Reanudar"
+
+[node name="MuteBtn" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+layout_mode = 2
+text = "🔊  Sonido: ACTIVADO"
+
+[node name="RestartBtn" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+layout_mode = 2
+text = "↻  Volver a jugar"
+
+[node name="ArenaBtn" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+layout_mode = 2
+text = "🏛  Volver a la Arena"
+
+[node name="MainBtn" type="Button" parent="PauseOverlay/Center/PauseCard/VBox"]
+layout_mode = 2
+text = "🏠  Menú Principal"
+
+[connection signal="pressed" from="TopMenuBtn" to="." method="_on_pause_toggle"]
+[connection signal="pressed" from="PauseOverlay/Center/PauseCard/VBox/ResumeBtn" to="." method="_on_pause_toggle"]
+[connection signal="pressed" from="PauseOverlay/Center/PauseCard/VBox/MuteBtn" to="." method="_on_mute_toggle"]
+[connection signal="pressed" from="PauseOverlay/Center/PauseCard/VBox/RestartBtn" to="." method="_on_retry_button_pressed"]
+[connection signal="pressed" from="PauseOverlay/Center/PauseCard/VBox/ArenaBtn" to="." method="_on_arena_button_pressed"]
+[connection signal="pressed" from="PauseOverlay/Center/PauseCard/VBox/MainBtn" to="." method="_on_menu_button_pressed"]
+
+[connection signal="pressed" from="CenterContainer/Panel/Layout/BackMenuButton" to="." method="_on_arena_button_pressed"]
 [connection signal="pressed" from="ResultOverlay/ResultPanel/Layout/RetryButton" to="." method="_on_retry_button_pressed"]
 [connection signal="pressed" from="ResultOverlay/ResultPanel/Layout/ArenaButton" to="." method="_on_arena_button_pressed"]
 [connection signal="pressed" from="ResultOverlay/ResultPanel/Layout/MenuButton" to="." method="_on_menu_button_pressed"]

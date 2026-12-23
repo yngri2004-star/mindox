@@ -17,6 +17,7 @@ static func attach_to(parent: Node3D) -> void:
 	parent.add_child(root)
 
 	_add(root, MOUNTAINS, Vector3(0, -10.0, -52.0), 0.0, Vector3.ONE * 1.35)
+	_add(root, MOUNTAINS, Vector3(0, -11.0, 56.0), PI, Vector3.ONE * 1.35)
 	_add(root, MOUNTAINS, Vector3(-52.0, -11.0, -6.0), PI * 0.5, Vector3.ONE * 1.25)
 	_add(root, MOUNTAINS, Vector3(52.0, -11.0, -6.0), -PI * 0.5, Vector3.ONE * 1.25)
 

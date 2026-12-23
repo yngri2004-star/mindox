@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://kgbuh7nn8i8" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_hud.tscn" id="3_hud"]
 [ext_resource type="Theme" path="res://ui/components/mindox_theme.tres" id="4_theme"]
-[ext_resource type="Environment" path="res://assets/environments/fantasy_sky_env.tres" id="5_env"]
+[ext_resource type="Environment" path="res://assets/environments/autumn_sky_env.tres" id="5_env"]
 [ext_resource type="Material" path="res://assets/materials/mat_fantasy_grass.tres" id="6_grass"]
 [ext_resource type="Material" path="res://assets/materials/mat_fantasy_stone.tres" id="7_stone"]
 [ext_resource type="Material" path="res://assets/materials/mat_fantasy_gold.tres" id="8_gold"]

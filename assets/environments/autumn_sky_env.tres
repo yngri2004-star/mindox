@@ -1,0 +1,35 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/celestial_aurora_sky.gdshader" id="1_sky_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_autumn"]
+shader = ExtResource("1_sky_shader")
+shader_parameter/sky_zenith = Color(0.24, 0.14, 0.38, 1)
+shader_parameter/sky_mid = Color(0.68, 0.32, 0.30, 1)
+shader_parameter/sky_horizon = Color(0.96, 0.64, 0.32, 1)
+shader_parameter/aurora_violet = Color(0.76, 0.34, 0.56, 1)
+shader_parameter/aurora_cyan = Color(0.98, 0.72, 0.28, 1)
+
+[sub_resource type="Sky" id="Sky_autumn"]
+sky_material = SubResource("ShaderMaterial_autumn")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_autumn")
+ambient_light_source = 3
+ambient_light_color = Color(0.96, 0.78, 0.56, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.88, 0.56, 0.34, 1)
+fog_light_energy = 0.68
+fog_sun_scatter = 0.22
+fog_density = 0.0046
+fog_aerial_perspective = 0.48
+glow_enabled = true
+glow_intensity = 0.24
+glow_bloom = 0.04
+adjustment_enabled = true
+adjustment_brightness = 0.96
+adjustment_contrast = 1.08
+adjustment_saturation = 1.16
