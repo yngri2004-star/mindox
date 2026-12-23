@@ -137,8 +137,6 @@ func _physics_process(delta: float) -> void:
 		camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, visuals.rotation.y, camera_follow_speed * delta)
 
 	move_and_slide()
-	if not _void_falling:
-		_update_fall_and_landing_feel(delta)
 	_update_movement_state()
 
 
