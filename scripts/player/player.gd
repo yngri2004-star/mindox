@@ -26,6 +26,8 @@ var current_state: StringName = &"idle"
 var can_move: bool = true
 var _speed_multiplier: float = 1.0
 var _boost_time_left: float = 0.0
+var _knockback_vel: Vector3 = Vector3.ZERO
+var _knockback_time: float = 0.0
 var _nearby_interactable: Node = null
 var _anim_player: AnimationPlayer = null
 var _celebrating: bool = false
@@ -86,6 +88,18 @@ func _physics_process(delta: float) -> void:
 		_boost_time_left -= delta
 		if _boost_time_left <= 0.0:
 			_speed_multiplier = 1.0
+
+	if _knockback_time > 0.0:
+		_knockback_time -= delta
+		velocity.x = _knockback_vel.x
+		velocity.z = _knockback_vel.z
+		_knockback_vel.x = move_toward(_knockback_vel.x, 0.0, 26.0 * delta)
+		_knockback_vel.z = move_toward(_knockback_vel.z, 0.0, 26.0 * delta)
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		move_and_slide()
+		_update_movement_state()
+		return
 
 	# 1. Aplicar gravedad cuando no está en el suelo.
 	if not is_on_floor():
@@ -278,3 +292,13 @@ func clear_interactable(node: Node) -> void:
 func apply_speed_boost(multiplier: float, duration: float) -> void:
 	_speed_multiplier = maxf(multiplier, 1.0)
 	_boost_time_left = maxf(duration, 0.1)
+
+
+## Aplica un empuje/rebote lateral real (usado por péndulos/tambores giratorios).
+func apply_knockback(impulse: Vector3, duration: float = 0.28) -> void:
+	_knockback_vel = Vector3(impulse.x, 0.0, impulse.z)
+	_knockback_time = duration
+	velocity.x = impulse.x
+	velocity.z = impulse.z
+	if impulse.y != 0.0:
+		velocity.y = impulse.y

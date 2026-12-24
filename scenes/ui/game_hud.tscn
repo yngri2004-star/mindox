@@ -115,7 +115,7 @@ text = "☰"
 
 [node name="MissionPill" type="PanelContainer" parent="MarginContainer/VBox"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_mission_pill")
 
 [node name="MissionLabel" type="Label" parent="MarginContainer/VBox/MissionPill"]
@@ -123,7 +123,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.18, 0.11, 0.06, 1)
 theme_override_font_sizes/font_size = 14
 text = "Misión: ..."
-autowrap_mode = 2
 
 [node name="TouchControls" parent="." instance=ExtResource("3_touch")]
 

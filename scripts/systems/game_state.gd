@@ -21,6 +21,7 @@ var total_score: int = 0
 var wins: int = 0
 var matches_played: int = 0
 var match_history: Array = []
+var autumn_race_best_time: float = 0.0
 
 var species_id: String = "human"
 var body_type: String = "male"
@@ -108,6 +109,7 @@ func save_data() -> void:
 	config.set_value("settings", "music_volume", music_volume)
 	config.set_value("settings", "sfx_volume", sfx_volume)
 	config.set_value("settings", "camera_sensitivity", camera_sensitivity)
+	config.set_value("records", "autumn_race_best_time", autumn_race_best_time)
 	config.save(SAVE_PATH)
 
 
@@ -157,6 +159,7 @@ func load_data() -> void:
 	music_volume = float(config.get_value("settings", "music_volume", 0.7))
 	sfx_volume = float(config.get_value("settings", "sfx_volume", 0.85))
 	camera_sensitivity = float(config.get_value("settings", "camera_sensitivity", 0.003))
+	autumn_race_best_time = float(config.get_value("records", "autumn_race_best_time", 0.0))
 
 
 func add_rewards(xp_amount: int, coins_amount: int) -> void:
