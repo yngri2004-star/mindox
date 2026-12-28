@@ -424,10 +424,11 @@ func _trigger_error_shake() -> void:
 	tw.tween_property(main_panel, "position:x", base_x + 9.0, 0.06)
 	tw.tween_property(main_panel, "position:x", base_x, 0.06)
 	await get_tree().create_timer(STUN_DURATION).timeout
-	if not _game_over and _accepting_input:
-		_stunned = false
-		_set_pads_disabled(false)
-		status_label.text = "¡Inténtalo de nuevo!"
+	if not is_inside_tree() or _game_over or not _accepting_input:
+		return
+	_stunned = false
+	_set_pads_disabled(false)
+	status_label.text = "¡Inténtalo de nuevo!"
 
 
 func _on_pad_pressed(pad_idx: int) -> void:

@@ -53,7 +53,7 @@ func _submit(create_account: bool) -> void:
 
 	# Si el servidor gratuito estaba dormido, avisa amablemente tras 3 segundos.
 	get_tree().create_timer(3.0).timeout.connect(func() -> void:
-		if _request_pending and is_inside_tree():
+		if is_instance_valid(self) and _request_pending and is_inside_tree():
 			status_label.text = "Despertando servidor, espera un momento..."
 	)
 
