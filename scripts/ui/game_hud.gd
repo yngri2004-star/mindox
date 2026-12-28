@@ -18,6 +18,7 @@ var current_score: int = 0
 var timer_running: bool = true
 var _saved_master_vol: float = 0.8
 var _touch_was_visible: bool = false
+var _last_timer_sec: int = -1
 var _chat_toggle_btn: Button = null
 var _chat_panel: PanelContainer = null
 var _chat_messages_box: VBoxContainer = null
@@ -60,9 +61,12 @@ func _process(delta: float) -> void:
 	if not timer_running:
 		return
 	elapsed_seconds += delta
-	var mins: int = int(elapsed_seconds) / 60
-	var secs: int = int(elapsed_seconds) % 60
-	timer_label.text = "%02d:%02d" % [mins, secs]
+	var total_sec: int = int(elapsed_seconds)
+	if total_sec != _last_timer_sec:
+		_last_timer_sec = total_sec
+		var mins: int = total_sec / 60
+		var secs: int = total_sec % 60
+		timer_label.text = "%02d:%02d" % [mins, secs]
 
 
 func set_score(new_score: int) -> void:
@@ -93,13 +97,18 @@ func _refresh_online_ui_visibility() -> void:
 
 
 func _build_online_chat_ui() -> void:
-	# Botón compacto 💬 (solo visible en línea)
+	# Botón compacto 💬 arriba a la derecha (debajo de ☰), libre de joystick y botones táctiles.
 	_chat_toggle_btn = Button.new()
 	_chat_toggle_btn.text = "💬"
 	_chat_toggle_btn.tooltip_text = "Chat en vivo (se borra al salir)"
-	_chat_toggle_btn.custom_minimum_size = Vector2(46, 42)
-	_chat_toggle_btn.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_chat_toggle_btn.position = Vector2(18, -60)
+	_chat_toggle_btn.anchor_left = 1.0
+	_chat_toggle_btn.anchor_right = 1.0
+	_chat_toggle_btn.anchor_top = 0.0
+	_chat_toggle_btn.anchor_bottom = 0.0
+	_chat_toggle_btn.offset_left = -64.0
+	_chat_toggle_btn.offset_right = -16.0
+	_chat_toggle_btn.offset_top = 104.0
+	_chat_toggle_btn.offset_bottom = 148.0
 	_chat_toggle_btn.pressed.connect(func() -> void:
 		if is_instance_valid(_chat_panel):
 			_chat_panel.visible = not _chat_panel.visible
@@ -109,12 +118,17 @@ func _build_online_chat_ui() -> void:
 	)
 	add_child(_chat_toggle_btn)
 
-	# Panel compacto efímero abajo a la izquierda
+	# Panel compacto efímero arriba a la derecha debajo del botón 💬 (no tapa joystick ni USAR/SALTAR).
 	_chat_panel = PanelContainer.new()
 	_chat_panel.visible = false
-	_chat_panel.custom_minimum_size = Vector2(310, 200)
-	_chat_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_chat_panel.position = Vector2(18, -270)
+	_chat_panel.anchor_left = 1.0
+	_chat_panel.anchor_right = 1.0
+	_chat_panel.anchor_top = 0.0
+	_chat_panel.anchor_bottom = 0.0
+	_chat_panel.offset_left = -336.0
+	_chat_panel.offset_right = -16.0
+	_chat_panel.offset_top = 156.0
+	_chat_panel.offset_bottom = 356.0
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.06, 0.10, 0.18, 0.86)
 	style.border_width_left = 2

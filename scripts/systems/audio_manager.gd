@@ -80,3 +80,15 @@ func _hook_buttons_recursive(node: Node) -> void:
 
 func _on_any_button_pressed() -> void:
 	play_sfx("click")
+
+
+func _exit_tree() -> void:
+	if get_tree() and get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
+	if is_instance_valid(_bgm_player):
+		_bgm_player.stop()
+		_bgm_player.stream = null
+	if is_instance_valid(_sfx_player):
+		_sfx_player.stop()
+		_sfx_player.stream = null
+	_sfx_cache.clear()

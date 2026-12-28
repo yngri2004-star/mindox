@@ -46,6 +46,14 @@ var _last_chat_sent_msec: int = 0
 var _warmup_started: bool = false
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and socket != null:
+		if not current_match_id.is_empty():
+			socket.leave_match_async(current_match_id)
+		socket.close()
+		chat_history.clear()
+
+
 ## Despierta el servidor en segundo plano (útil en Render Free).
 func warmup_server() -> void:
 	if _warmup_started:
@@ -322,7 +330,6 @@ func _broadcast_player_meta() -> void:
 	var payload := JSON.stringify({
 		"ready": my_ready,
 		"role": MissionManager.selected_role,
-		"appearance": get_local_appearance_payload(),
 	})
 	await socket.send_match_state_async(current_match_id, OP_PLAYER_META, payload)
 
@@ -349,12 +356,13 @@ func start_online_match(scene_path: String) -> void:
 	match_started.emit(scene_path)
 
 
-func send_player_transform(pos: Vector3, rot_y: float) -> void:
+func send_player_transform(pos: Vector3, rot_y: float, anim_name: String = "idle") -> void:
 	if socket == null or current_match_id.is_empty():
 		return
 	var payload := JSON.stringify({
-		"p": [pos.x, pos.y, pos.z],
-		"r": rot_y,
+		"p": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)],
+		"r": snappedf(rot_y, 0.01),
+		"a": anim_name,
 	})
 	socket.send_match_state_async(current_match_id, OP_PLAYER_TRANSFORM, payload)
 
